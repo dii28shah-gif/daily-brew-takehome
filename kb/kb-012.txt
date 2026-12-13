@@ -1,0 +1,5 @@
+- id: kb-012
+  topic: products
+  text: Daily Brew Classic Cold Brew comes in a 200 ml x 6 pack for ₹540 (MRP ₹600).
+Daily Brew Hazelnut Cold Brew comes in a 200 ml x 6 pack for ₹580. Both are made
+with 100% Arabica coffee and zero added sugar.

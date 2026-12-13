@@ -1,0 +1,5 @@
+- id: kb-010
+  topic: caffeine
+  text: One 250 ml cup brewed from Daily Brew coffee beans has about 120–140 mg
+caffeine depending on brew strength. Daily Brew currently does not sell decaf
+coffee.

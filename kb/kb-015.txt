@@ -1,0 +1,5 @@
+- id: kb-015
+  topic: offers
+  text: New customers get 15% off their first order with promo code BREW15 at
+checkout (cannot be combined with other codes). Standard shipping is free on orders
+above ₹499, and ₹50 for orders of ₹499 or less.

@@ -1,0 +1,4 @@
+- id: kb-006
+  topic: brewing
+  text: To make Daily Brew instant coffee, stir 1 teaspoon (about 2 g) into
+180 ml of hot water or cold milk until dissolved. Add ice or sweetener if you like.

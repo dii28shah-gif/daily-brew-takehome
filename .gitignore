@@ -1,0 +1,15 @@
+# Secrets and assignment PDF
+.env
+docs/*.pdf
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

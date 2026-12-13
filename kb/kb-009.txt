@@ -1,0 +1,4 @@
+- id: kb-009
+  topic: storage
+  text: Do not freeze Daily Brew cold brew bottles, because freezing can crack the
+bottle and change the coffee flavor.

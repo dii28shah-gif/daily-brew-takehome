@@ -1,0 +1,5 @@
+- id: kb-013
+  topic: products
+  text: Daily Brew Medium-Dark Roast Coffee Beans come in a 250 g bag for ₹399 and
+are available as whole beans or coarse ground. Daily Brew Instant Coffee comes in a
+100 g jar for ₹249.

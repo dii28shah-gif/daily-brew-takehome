@@ -1,0 +1,5 @@
+- id: kb-014
+  topic: products
+  text: Daily Brew Classic Cold Brew contains only filtered water and 100% Arabica
+coffee. Hazelnut Cold Brew contains filtered water, 100% Arabica coffee, and
+natural hazelnut flavoring. All Daily Brew products are dairy-free and vegan.

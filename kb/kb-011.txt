@@ -1,0 +1,5 @@
+- id: kb-011
+  topic: caffeine
+  text: Daily Brew cold brew (about 150 mg caffeine per 200 ml bottle) is stronger
+than our instant coffee (about 60 mg per cup). If you prefer less caffeine, pick
+instant coffee or dilute cold brew with water or milk.

@@ -1,0 +1,5 @@
+- id: kb-016
+  topic: offers
+  text: The Daily Brew Starter Trio bundle includes Classic Cold Brew (6-pack),
+Coffee Beans (250 g), and Instant Coffee (100 g jar) for ₹1,049, saving ₹139
+compared to buying each item separately.

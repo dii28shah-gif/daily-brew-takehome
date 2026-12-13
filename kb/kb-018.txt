@@ -1,0 +1,6 @@
+- id: kb-018
+  topic: orders
+  text: Because coffee and cold brew are food items, opened packs cannot be
+returned. If your order arrives damaged, leaking, or with the wrong item, send your
+order number and a photo to the support team within 48 hours of delivery for a free
+replacement or refund.

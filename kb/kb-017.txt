@@ -1,0 +1,5 @@
+- id: kb-017
+  topic: orders
+  text: You can cancel an order or change the delivery address within 2 hours of
+placing it, as long as it has not been packed yet. Share your order number with the
+support team right away to request a change.

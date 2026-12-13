@@ -1,0 +1,5 @@
+- id: kb-007
+  topic: brewing
+  text: Daily Brew cold brew bottles are ready to drink straight from the fridge or
+over ice; dilute 1:1 with water or milk for a milder cup. For hot French press or
+pour-over using Daily Brew beans, brew with water at 90–96°C for 3–4 minutes.
