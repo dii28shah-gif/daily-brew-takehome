@@ -71,7 +71,7 @@ def load_human_scores(
     """Read baseline and improved good-answer counts from eval/scores.csv."""
     if not os.path.exists(path):
         return None, None
-    with open(path, encoding="utf-8", newline="") as f:
+    with open(path, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     return (
         _parse_score_column(rows, "baseline_good", expected_count),
