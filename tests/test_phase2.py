@@ -100,62 +100,74 @@ class TestImprovedPipelineAndSwitches(unittest.TestCase):
     def test_switches_no_retrieval_and_no_skip(self):
         captured_prompts = []
 
-        def fake_call_llm(system, user):
+        def fake_call_llm(system, user, model=None):
             captured_prompts.append(system)
             baseline.rate_limit_excluded_s = 0.0
             return "mock reply", 10, 5
 
-        with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
-            full_kb_res = improved.answer(
-                "How much caffeine is in cold brew?",
-                use_retrieval=False,
-                use_skip=True,
-            )
-            self.assertEqual(full_kb_res["kb_ids"], ["ALL"])
-            self.assertIn("kb-001", captured_prompts[-1])
-            self.assertIn("kb-018", captured_prompts[-1])
+        with patch.dict(
+            os.environ, {"BIG_MODEL": "test-big", "SMALL_MODEL": "test-small"}
+        ):
+            with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+                full_kb_res = improved.answer(
+                    "How much caffeine is in cold brew?",
+                    use_retrieval=False,
+                    use_skip=True,
+                )
+                self.assertEqual(full_kb_res["kb_ids"], ["ALL"])
+                self.assertIn("kb-001", captured_prompts[-1])
+                self.assertIn("kb-018", captured_prompts[-1])
 
-            no_skip_res = improved.answer(
-                "Where is my order?",
-                use_retrieval=True,
-                use_skip=False,
-            )
-            self.assertFalse(no_skip_res["skipped_llm"])
-            self.assertEqual(len(no_skip_res["kb_ids"]), 3)
+                no_skip_res = improved.answer(
+                    "Where is my order?",
+                    use_retrieval=True,
+                    use_skip=False,
+                )
+                self.assertFalse(no_skip_res["skipped_llm"])
+                self.assertEqual(len(no_skip_res["kb_ids"]), 3)
 
     def test_reads_baseline_rate_limit_excluded_s_at_time_of_use(self):
-        def fake_call_llm(system, user):
+        def fake_call_llm(system, user, model=None):
             # Simulate a 429 retry that spent 0.30s waiting/failing inside baseline.
             baseline.rate_limit_excluded_s = 0.30
             return "mock reply", 20, 10
 
-        with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
-            with patch.object(improved.time, "time", side_effect=[100.0, 100.45]):
-                res = improved.answer("How do I brew instant coffee?")
+        with patch.dict(
+            os.environ, {"BIG_MODEL": "test-big", "SMALL_MODEL": "test-small"}
+        ):
+            with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+                with patch.object(improved.time, "time", side_effect=[100.0, 100.45]):
+                    res = improved.answer("How do I brew instant coffee?")
 
         self.assertEqual(res["latency_s"], 0.15)
 
         # Next question resets wait counter and reports full unblocked time.
-        def fake_call_llm_clean(system, user):
+        def fake_call_llm_clean(system, user, model=None):
             baseline.rate_limit_excluded_s = 0.0
             return "mock reply", 20, 10
 
-        with patch.object(baseline, "call_llm", side_effect=fake_call_llm_clean):
-            with patch.object(improved.time, "time", side_effect=[200.0, 200.20]):
-                res2 = improved.answer("How do I brew instant coffee?")
+        with patch.dict(
+            os.environ, {"BIG_MODEL": "test-big", "SMALL_MODEL": "test-small"}
+        ):
+            with patch.object(baseline, "call_llm", side_effect=fake_call_llm_clean):
+                with patch.object(improved.time, "time", side_effect=[200.0, 200.20]):
+                    res2 = improved.answer("How do I brew instant coffee?")
 
         self.assertEqual(res2["latency_s"], 0.2)
 
     def test_no_match_prompt_says_no_information_found(self):
         captured_prompts = []
 
-        def fake_call_llm(system, user):
+        def fake_call_llm(system, user, model=None):
             captured_prompts.append(system)
             baseline.rate_limit_excluded_s = 0.0
             return "I'm not sure, I can connect you to our support team.", 15, 12
 
-        with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
-            res = improved.answer("What is the weather forecast for Tokyo tomorrow?")
+        with patch.dict(
+            os.environ, {"BIG_MODEL": "test-big", "SMALL_MODEL": "test-small"}
+        ):
+            with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+                res = improved.answer("What is the weather forecast for Tokyo tomorrow?")
 
         self.assertEqual(res["retrieval_status"], "no match")
         self.assertEqual(res["kb_ids"], [])
@@ -165,7 +177,9 @@ class TestImprovedPipelineAndSwitches(unittest.TestCase):
     def test_dry_run_works_without_api_key_or_waiting(self):
         buf = io.StringIO()
         env_without_keys = {
-            k: v for k, v in os.environ.items() if k not in {"GEMINI_API_KEY", "BIG_MODEL"}
+            k: v
+            for k, v in os.environ.items()
+            if k not in {"GEMINI_API_KEY", "BIG_MODEL", "SMALL_MODEL"}
         }
         with patch.dict(os.environ, env_without_keys, clear=True):
             with patch.object(

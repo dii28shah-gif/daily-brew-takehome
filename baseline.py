@@ -1,5 +1,6 @@
 # baseline.py: the naive version. Sends the WHOLE knowledge base every time.
 import glob, time, json, os
+from typing import Optional
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -7,14 +8,24 @@ from google.genai import errors, types
 # Load environment variables from .env (GEMINI_API_KEY and BIG_MODEL).
 load_dotenv()
 
-# Retry and pacing settings for Gemini API rate limits (HTTP 429).
+# Retry and pacing settings for Gemini API rate limits (HTTP 429) and 503.
 MAX_RETRIES = 3
 RETRY_DELAY_S = 5.0
 QUESTION_PAUSE_S = 2.0
 
-# Tracks seconds spent in failed 429 attempts and rate-limit sleeps for the
+# Tracks seconds spent in failed 429/503 attempts and retry sleeps for the
 # current question, so answer() can subtract them from latency_s.
 rate_limit_excluded_s = 0.0
+
+
+class DailyQuotaError(RuntimeError):
+    """Raised immediately when the API reports an exhausted daily quota."""
+
+
+def is_daily_quota_error(err: errors.APIError) -> bool:
+    """Return True when a 429 API error means the daily quota is exhausted."""
+    text = f"{err.message or ''} {err.details or ''} {err}".lower()
+    return "perday" in text or "requestsperday" in text or "daily" in text
 
 
 def load_kb():
@@ -33,7 +44,7 @@ KNOWLEDGE BASE:
 """
 
 
-def call_llm(system, user):
+def call_llm(system: str, user: str, model: Optional[str] = None) -> tuple[str, int, int]:
     """Plug in your provider here (Claude, OpenAI, Gemini, Groq...).
     Must return: (answer_text, input_tokens, output_tokens).
     Most provider responses include token usage; use those numbers."""
@@ -42,7 +53,7 @@ def call_llm(system, user):
     rate_limit_excluded_s = 0.0
 
     api_key = os.getenv("GEMINI_API_KEY")
-    model_name = os.getenv("BIG_MODEL")
+    model_name = model or os.getenv("BIG_MODEL")
     if not api_key or not model_name:
         raise ValueError("Set GEMINI_API_KEY and BIG_MODEL in .env before running.")
 
@@ -71,12 +82,16 @@ def call_llm(system, user):
             )
             return answer_text, tok_in, tok_out
         except errors.APIError as e:
-            if e.code == 429 and attempt < MAX_RETRIES:
+            if e.code == 429 and is_daily_quota_error(e):
+                raise DailyQuotaError(
+                    "Daily Gemini API quota exhausted. Stopping without retrying."
+                ) from e
+            if e.code in (429, 503) and attempt < MAX_RETRIES:
                 # Wait with linear backoff, then exclude both the failed attempt and sleep.
                 time.sleep(RETRY_DELAY_S * (attempt + 1))
                 rate_limit_excluded_s += time.time() - attempt_start
                 continue
-            # Never save an error message as an answer; raise on non-429 or max retries.
+            # Never save an error message as an answer; raise on other errors or max retries.
             raise
 
 

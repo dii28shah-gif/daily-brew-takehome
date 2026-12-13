@@ -140,8 +140,8 @@ def needs_medical_safety(question):
     return any(pattern.search(combined) for pattern in SAFETY_PATTERNS)
 
 
-def bm25_search(query, entries, top_k=3, k1=1.5, b=0.75):
-    """Score all KB entries with Okapi BM25 and return positive matches up to top_k."""
+def score_entries(query, entries, k1=1.5, b=0.75):
+    """Score all KB entries with Okapi BM25 and return sorted (score, idx, entry) tuples."""
     if not entries:
         return []
 
@@ -178,15 +178,23 @@ def bm25_search(query, entries, top_k=3, k1=1.5, b=0.75):
 
         scored.append((score, idx, entry))
 
-    # Highest score first; keep only entries with score > 0.
     scored.sort(key=lambda item: (-item[0], item[1]))
+    return scored
+
+
+def bm25_search(query, entries, top_k=3, k1=1.5, b=0.75):
+    """Return positive BM25 matches up to top_k."""
+    scored = score_entries(query, entries, k1=k1, b=b)
     return [item[2] for item in scored if item[0] > 0][:top_k]
 
 
 def retrieve(question, top_k=3, kb_dir="kb"):
     """Retrieve matching KB entries and mark 'no match' when nothing matches."""
     entries = load_kb_entries(kb_dir=kb_dir)
-    selected = bm25_search(question, entries, top_k=top_k)
+    scored = score_entries(question, entries)
+    positive = [item for item in scored if item[0] > 0][:top_k]
+    top_score = round(positive[0][0], 2) if positive else 0.0
+    selected = [item[2] for item in positive]
 
     if needs_medical_safety(question):
         if not any(entry["id"] == "kb-003" for entry in selected):
@@ -195,4 +203,4 @@ def retrieve(question, top_k=3, kb_dir="kb"):
                 selected = selected[: max(0, top_k - 1)] + [kb_003]
 
     status = "match" if selected else "no match"
-    return {"entries": selected, "status": status}
+    return {"entries": selected, "status": status, "top_score": top_score}
