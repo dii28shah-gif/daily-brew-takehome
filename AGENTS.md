@@ -5,9 +5,9 @@ Instructions and context for AI coding tools working on this repository.
 ## Project Goal
 Build and optimize **Brew Buddy**, the customer support AI assistant for **Daily Brew** (a D2C coffee brand), for **Part B** of the take-home assignment. Every optimization must be measured against the naive `baseline.py` on cost, latency, token usage, and answer quality.
 
-## Full Roadmap (Build ONLY Phase 1 Now)
-- **Phase 1 (Current):** Project setup, knowledge base (`kb/`), test questions (`eval/`), and naive `baseline.py`.
-- **Phase 2:** Retrieval (BM25 + Hinglish handling) and fixed rule-based reply for order-status queries (skipping the LLM).
+## Full Roadmap (Build Up to Phase 2 Now)
+- **Phase 1:** Project setup, knowledge base (`kb/`), test questions (`eval/`), and naive `baseline.py`.
+- **Phase 2 (Current):** Retrieval (BM25 + Hinglish handling) and fixed rule-based reply for order-status queries (skipping the LLM).
 - **Phase 3:** Model routing (cheap/small model for simple queries, big model for complex ones) and response caching.
 - **Phase 4:** Custom web frontend (FastAPI backend + plain HTML/CSS/JS).
 - **Phase 5:** Measurement comparison table, LLM-as-a-judge scoring, Dubai multi-country config, and final `README.md`.
@@ -26,6 +26,9 @@ Each cost-saving method added in later phases must be **switchable on/off** (via
 - `ai-logs/` — Saved AI coding session logs/transcripts.
 - `list_models.py` — Helper script to list Gemini models available to your API key.
 - `baseline.py` — Naive baseline script from the assignment starter code.
+- `retrieval.py` — Plain-Python BM25 search with Hinglish query expansion and medical safety override (Phase 2).
+- `improved.py` — Phase 2 assistant with order-status skip rules, BM25 retrieval, switchable flags, and `--dry-run`.
+- `tests/` — Automated unit tests (no live API calls).
 
 ## Coding Conventions
 - Write **simple, small, well-commented Python** so a student can explain every single line in a live interview.
@@ -49,6 +52,6 @@ Each cost-saving method added in later phases must be **switchable on/off** (via
 - **Never** read, print, log, or commit `.env` or any API key.
 - **Never** invent benchmark numbers, token counts, latencies, evaluation scores, or fake AI mistakes.
 - **Never** modify `baseline.py` beyond what is needed to wire up the Gemini API and exclude rate-limit waiting from latency (ask before changing anything outside `call_llm`).
-- **Never** build Phase 2–5 features ahead of schedule.
+- **Never** build Phase 3–5 features ahead of schedule.
 - **Never** give medical advice in prompts or KB entries; pregnancy, heart conditions, and medication questions must always direct the customer to consult a doctor.
 - **Always** ask the user when requirements or changes outside scope are unclear.
