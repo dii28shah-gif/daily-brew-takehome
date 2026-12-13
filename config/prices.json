@@ -1,0 +1,16 @@
+{
+  "source_date": "2026-12-13",
+  "usd_to_inr": 92.37,
+  "baseline_model": "gemini-3.8-flash",
+  "models": {
+    "gemini-3.8-flash": {
+      "input_usd_per_1m": 0.75,
+      "output_usd_per_1m": 3.75,
+      "note": "Introductory rate valid through 2026-12-31; rises to $1.50 input / $7.50 output on 2027-01-01"
+    },
+    "gemini-3.1-flash-lite": {
+      "input_usd_per_1m": 0.25,
+      "output_usd_per_1m": 1.5
+    }
+  }
+}
