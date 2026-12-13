@@ -111,13 +111,21 @@ def check_order_status(question):
 
 
 def select_kb(question, use_retrieval=True):
-    """Return (kb_ids, kb_text) using either top-3 BM25 or the full KB."""
+    """Return (kb_ids, kb_text, status) using top-3 BM25 or the full KB."""
     if use_retrieval:
-        entries = retrieval.retrieve(question, top_k=3)
+        result = retrieval.retrieve(question, top_k=3)
+        entries = result["entries"]
+        status = result["status"]
+        if status == "no match":
+            return (
+                [],
+                "No information was found in the knowledge base for this question.\n",
+                "no match",
+            )
         kb_ids = [entry["id"] for entry in entries]
         kb_text = "\n".join(entry["raw"] for entry in entries) + "\n"
-        return kb_ids, kb_text
-    return ["ALL"], baseline.load_kb()
+        return kb_ids, kb_text, status
+    return ["ALL"], baseline.load_kb(), "all"
 
 
 def answer(question, use_retrieval=True, use_skip=True):
@@ -136,9 +144,10 @@ def answer(question, use_retrieval=True, use_skip=True):
                 "latency_s": round(time.time() - start, 2),
                 "skipped_llm": True,
                 "kb_ids": [],
+                "retrieval_status": "skipped",
             }
 
-    kb_ids, kb_text = select_kb(question, use_retrieval=use_retrieval)
+    kb_ids, kb_text, status = select_kb(question, use_retrieval=use_retrieval)
     text, tok_in, tok_out = baseline.call_llm(
         baseline.SYSTEM_PROMPT.format(kb=kb_text),
         question,
@@ -156,6 +165,7 @@ def answer(question, use_retrieval=True, use_skip=True):
         "latency_s": latency_s,
         "skipped_llm": False,
         "kb_ids": kb_ids,
+        "retrieval_status": status,
     }
 
 
@@ -164,10 +174,12 @@ def dry_run(questions, use_retrieval=True, use_skip=True):
     for idx, question in enumerate(questions, start=1):
         skip_reply = check_order_status(question) if use_skip else None
         if skip_reply is not None:
-            print(f"{idx:2d}. skip_llm=True  | kb_ids=[] | {question}")
+            print(f"{idx:2d}. skip_llm=True  | status=skipped | kb_ids=[] | {question}")
         else:
-            kb_ids, _ = select_kb(question, use_retrieval=use_retrieval)
-            print(f"{idx:2d}. skip_llm=False | kb_ids={kb_ids} | {question}")
+            kb_ids, _, status = select_kb(question, use_retrieval=use_retrieval)
+            print(
+                f"{idx:2d}. skip_llm=False | status={status} | kb_ids={kb_ids} | {question}"
+            )
 
 
 def parse_args(argv=None):

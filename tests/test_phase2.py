@@ -12,27 +12,42 @@ import retrieval
 
 class TestRetrieval(unittest.TestCase):
     def test_top_three_entries_returned(self):
-        results = retrieval.retrieve("What is the cost of the 250 g coffee bean bag?")
-        self.assertEqual(len(results), 3)
-        self.assertIn("kb-013", [entry["id"] for entry in results])
+        result = retrieval.retrieve("What is the cost of the 250 g coffee bean bag?")
+        self.assertEqual(result["status"], "match")
+        self.assertEqual(len(result["entries"]), 3)
+        self.assertIn("kb-013", [entry["id"] for entry in result["entries"]])
 
     def test_hinglish_expansion_matches_kb(self):
-        results = retrieval.retrieve(
+        result = retrieval.retrieve(
             "Coffee beans kholne ke baad kitne din rakhna chahiye?"
         )
-        self.assertIn("kb-001", [entry["id"] for entry in results])
+        self.assertEqual(result["status"], "match")
+        self.assertIn("kb-001", [entry["id"] for entry in result["entries"]])
 
-        bundle_results = retrieval.retrieve("Starter trio bundle kitne ka hai?")
-        self.assertIn("kb-016", [entry["id"] for entry in bundle_results])
+        bundle_result = retrieval.retrieve("Starter trio bundle kitne ka hai?")
+        self.assertEqual(bundle_result["status"], "match")
+        self.assertIn("kb-016", [entry["id"] for entry in bundle_result["entries"]])
 
     def test_medical_safety_always_includes_kb_003(self):
         for query in [
             "Can someone who is pregnant have a small sip?",
             "I take heart medication daily, is Arabica okay?",
         ]:
-            results = retrieval.retrieve(query)
-            self.assertEqual(len(results), 3)
-            self.assertIn("kb-003", [entry["id"] for entry in results])
+            result = retrieval.retrieve(query)
+            self.assertEqual(result["status"], "match")
+            self.assertLessEqual(len(result["entries"]), 3)
+            self.assertIn("kb-003", [entry["id"] for entry in result["entries"]])
+
+    def test_zero_bm25_scores_return_no_entries_and_no_match(self):
+        result = retrieval.retrieve("What is the weather forecast for Tokyo tomorrow?")
+        self.assertEqual(result["entries"], [])
+        self.assertEqual(result["status"], "no match")
+
+    def test_zero_bm25_scores_with_medical_question_keeps_kb_003(self):
+        # None of "pregnant", "woman", or "sip" appear in KB text, so BM25 scores 0.
+        result = retrieval.retrieve("Can a pregnant woman have a small sip?")
+        self.assertEqual([entry["id"] for entry in result["entries"]], ["kb-003"])
+        self.assertEqual(result["status"], "match")
 
 
 class TestOrderStatusRules(unittest.TestCase):
@@ -130,6 +145,22 @@ class TestImprovedPipelineAndSwitches(unittest.TestCase):
                 res2 = improved.answer("How do I brew instant coffee?")
 
         self.assertEqual(res2["latency_s"], 0.2)
+
+    def test_no_match_prompt_says_no_information_found(self):
+        captured_prompts = []
+
+        def fake_call_llm(system, user):
+            captured_prompts.append(system)
+            baseline.rate_limit_excluded_s = 0.0
+            return "I'm not sure, I can connect you to our support team.", 15, 12
+
+        with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+            res = improved.answer("What is the weather forecast for Tokyo tomorrow?")
+
+        self.assertEqual(res["retrieval_status"], "no match")
+        self.assertEqual(res["kb_ids"], [])
+        self.assertIn("No information was found in the knowledge base", captured_prompts[0])
+        self.assertIn("offer to connect the customer to the support team", captured_prompts[0])
 
     def test_dry_run_works_without_api_key_or_waiting(self):
         buf = io.StringIO()
