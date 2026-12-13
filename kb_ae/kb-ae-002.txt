@@ -1,0 +1,5 @@
+- id: kb-ae-002
+  topic: brewing
+  text: [SAMPLE UAE KB] For cold brew at home, mix 1 part coarse-ground coffee with 8
+parts cold water, steep in the fridge for 12–16 hours, then strain. For instant
+coffee, stir 1 teaspoon (about 2 g) into 180 ml hot water or cold milk.

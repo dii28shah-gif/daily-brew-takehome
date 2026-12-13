@@ -1,0 +1,5 @@
+- id: kb-ae-007
+  topic: offers
+  text: [SAMPLE UAE KB] New UAE customers get 15% off their first order with code
+DUBAI15 (cannot be combined with other codes). Delivery across Dubai and the UAE is
+free on orders above AED 75, and AED 12 for orders of AED 75 or less.

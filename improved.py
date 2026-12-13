@@ -12,6 +12,7 @@ import retrieval
 
 WEAK_SCORE_THRESHOLD = 2.0
 RESULTS_PATH = "results_improved.json"
+CONFIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config")
 
 # Queries about damaged items, wrong items, refunds, cancellations, address changes,
 # or general shipping policies must still go to the LLM instead of the skip rule.
@@ -62,10 +63,27 @@ MULTI_PART_CUES = re.compile(
     r"(,\s*and\b|\band\s+(does|do|what|how|at|can|is|are|when|where)\b|\baur\b|\balso\b|;)"
 )
 
+ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+ARABIC_ORDER_EXCLUDE = ("تالف", "تسريب", "مكسور", "منتج خاطئ", "استرداد", "استرجاع", "الغاء", "تغيير العنوان", "كم يستغرق التوصيل", "مده التوصيل")
+ARABIC_ORDER_STATUS = ("وين طلبي", "اين طلبي", "حاله الطلب", "حاله طلبي", "تتبع الطلب", "تتبع طلبي", "طلبي ما وصل", "الطلب لم يصل", "تاخر طلبي", "متي يصل طلبي")
+ARABIC_UPSET_WORDS = ("سيء", "تاخير", "مزعج", "ما في رد", "مستاء")
+
+
+def is_arabic(question: str) -> bool:
+    """Return True when the message contains Arabic script."""
+    return bool(ARABIC_SCRIPT_RE.search(question))
+
 
 def is_order_status_query(question):
     """Return True only for personal order-status or missing-delivery questions."""
     text = question.lower().strip()
+    if is_arabic(question):
+        norm = retrieval.normalize_arabic(text)
+        if any(term in norm for term in ARABIC_ORDER_EXCLUDE):
+            return False
+        if any(term in norm for term in ARABIC_ORDER_STATUS):
+            return True
+
     if any(pattern.search(text) for pattern in ORDER_EXCLUDE_PATTERNS):
         return False
 
@@ -84,6 +102,10 @@ def is_upset(question):
         return True
     if UPSET_WORDS.search(question.lower()):
         return True
+    if is_arabic(question):
+        norm = retrieval.normalize_arabic(question)
+        if any(term in norm for term in ARABIC_UPSET_WORDS):
+            return True
     # Treat 4+ letter ALL-CAPS words (not common acronyms) as shouting.
     for word in re.findall(r"\b[A-Z]{4,}\b", question):
         if word not in {"BREW", "HTTP", "JSON"}:
@@ -97,8 +119,15 @@ def is_hinglish(question):
 
 
 def build_order_status_reply(question):
-    """Build a fixed handover reply (with apology and Hinglish matching when needed)."""
+    """Build a fixed handover reply (with apology and language matching)."""
     upset = is_upset(question)
+    if is_arabic(question):
+        apology = "نعتذر بشدة عن هذا التأخير والإزعاج. " if upset else ""
+        return (
+            f"{apology}يرجى مشاركة رقم طلبك، وسأقوم بتحويل رسالتك فوراً "
+            "إلى فريق الدعم للتحقق من حالة طلبك."
+        )
+
     hinglish = is_hinglish(question)
 
     if hinglish:
@@ -175,10 +204,35 @@ def choose_model(question, status, top_score, use_routing=True, allow_placeholde
     return get_model_name("SMALL_MODEL", allow_placeholder), "simple single-topic"
 
 
-def select_kb(question, use_retrieval=True):
+def load_country_config(country: str = "in") -> dict[str, Any]:
+    """Load country settings from config/<country>.json."""
+    path = os.path.join(CONFIG_DIR, f"{country}.json")
+    if not os.path.exists(path):
+        raise ValueError(f"Unsupported country '{country}': missing config '{path}'.")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def render_system_prompt(kb_text: str, country_cfg: dict[str, Any]) -> str:
+    """Render the system prompt; identical to baseline.SYSTEM_PROMPT for India."""
+    base_prompt = baseline.SYSTEM_PROMPT.format(kb=kb_text)
+    prompt_note = (country_cfg.get("prompt_note") or "").strip()
+    if not prompt_note:
+        return base_prompt
+    return f"{base_prompt}\n{prompt_note}\n"
+
+
+def select_kb(
+    question: str,
+    use_retrieval: bool = True,
+    kb_dir: str = "kb",
+    allow_arabic: bool = False,
+):
     """Return (kb_ids, kb_text, status, top_score) using BM25 or the full KB."""
     if use_retrieval:
-        result = retrieval.retrieve(question, top_k=3)
+        result = retrieval.retrieve(
+            question, top_k=3, kb_dir=kb_dir, allow_arabic=allow_arabic
+        )
         entries = result["entries"]
         status = result["status"]
         top_score = result["top_score"]
@@ -192,7 +246,11 @@ def select_kb(question, use_retrieval=True):
         kb_ids = [entry["id"] for entry in entries]
         kb_text = "\n".join(entry["raw"] for entry in entries) + "\n"
         return kb_ids, kb_text, status, top_score
-    return ["ALL"], baseline.load_kb(), "all", None
+
+    if kb_dir == "kb":
+        return ["ALL"], baseline.load_kb(), "all", None
+    full_text = "\n".join(e["raw"] for e in retrieval.load_kb_entries(kb_dir)) + "\n"
+    return ["ALL"], full_text, "all", None
 
 
 def compute_prompt_hash(system_prompt: str) -> str:
@@ -319,8 +377,14 @@ def answer(
             "reused": False,
         }
 
-    kb_ids, kb_text, status, top_score = select_kb(question, use_retrieval=use_retrieval)
-    system_prompt = baseline.SYSTEM_PROMPT.format(kb=kb_text)
+    country_cfg = load_country_config(country)
+    kb_ids, kb_text, status, top_score = select_kb(
+        question,
+        use_retrieval=use_retrieval,
+        kb_dir=country_cfg["kb_dir"],
+        allow_arabic=(country == "ae"),
+    )
+    system_prompt = render_system_prompt(kb_text, country_cfg)
     prompt_hash = compute_prompt_hash(system_prompt)
     model_name, route_reason = choose_model(
         question, status, top_score, use_routing=use_routing
@@ -381,8 +445,15 @@ def answer(
     }
 
 
-def dry_run(questions, use_retrieval=True, use_skip=True, use_routing=True):
+def dry_run(
+    questions: list[str],
+    use_retrieval: bool = True,
+    use_skip: bool = True,
+    use_routing: bool = True,
+    country: str = "in",
+) -> None:
     """Print routing, score, skip, and KB selections without API calls or keys."""
+    country_cfg = load_country_config(country)
     for idx, question in enumerate(questions, start=1):
         skip_reply = check_order_status(question) if use_skip else None
         if skip_reply is not None:
@@ -392,7 +463,10 @@ def dry_run(questions, use_retrieval=True, use_skip=True, use_routing=True):
             )
         else:
             kb_ids, _, status, top_score = select_kb(
-                question, use_retrieval=use_retrieval
+                question,
+                use_retrieval=use_retrieval,
+                kb_dir=country_cfg["kb_dir"],
+                allow_arabic=(country == "ae"),
             )
             model_name, route_reason = choose_model(
                 question,
@@ -432,6 +506,12 @@ def parse_args(argv=None):
         help="Disable in-memory response caching.",
     )
     parser.add_argument(
+        "--country",
+        choices=["in", "ae"],
+        default="in",
+        help="Country config to use ('in' default for India, 'ae' for Dubai/UAE).",
+    )
+    parser.add_argument(
         "--fresh",
         action="store_true",
         help="Ignore previously saved results and run every question from scratch.",
@@ -450,7 +530,9 @@ def main(argv: Optional[list[str]] = None) -> None:
     use_skip = not args.no_skip
     use_routing = not args.no_routing
     use_cache = not args.no_cache
-    country = "in"
+    country = args.country
+    country_cfg = load_country_config(country)
+    results_path = country_cfg.get("results_path", RESULTS_PATH)
 
     with open("eval/questions.txt", encoding="utf-8") as f:
         questions = [q.strip() for q in f if q.strip()]
@@ -461,12 +543,13 @@ def main(argv: Optional[list[str]] = None) -> None:
             use_retrieval=use_retrieval,
             use_skip=use_skip,
             use_routing=use_routing,
+            country=country,
         )
         return
 
     # Fresh in-memory cache so every run starts empty; optionally resume disk results.
     cache: dict[str, dict[str, Any]] = {}
-    saved_results = {} if args.fresh else load_saved_results(RESULTS_PATH)
+    saved_results = {} if args.fresh else load_saved_results(results_path)
     results: list[dict[str, Any]] = []
 
     for i, question in enumerate(questions):
@@ -483,13 +566,13 @@ def main(argv: Optional[list[str]] = None) -> None:
             )
         except baseline.DailyQuotaError as exc:
             print(
-                f"Stopped early: {exc} Saved {len(results)} completed answers to {RESULTS_PATH}."
+                f"Stopped early: {exc} Saved {len(results)} completed answers to {results_path}."
             )
             raise SystemExit(1) from exc
 
         results.append(result)
         # Save incrementally after every question so partial progress is never lost.
-        save_results(results, RESULTS_PATH)
+        save_results(results, results_path)
         print(
             f"{i + 1:2d}. model={result['model']} | reason={result['route_reason']} | "
             f"cache_hit={result['cache_hit']} | reused={result.get('reused', False)} | "

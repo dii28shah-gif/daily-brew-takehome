@@ -1,0 +1,6 @@
+- id: kb-ae-008
+  topic: orders
+  text: [SAMPLE UAE KB] If a Dubai or UAE order arrives damaged, leaking, or with the
+wrong item, share your order number and a photo with the UAE support team within 48
+hours for a free replacement or refund. Orders can be cancelled or edited within 1
+hour before dispatch.

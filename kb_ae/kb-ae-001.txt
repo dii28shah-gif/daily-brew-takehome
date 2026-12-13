@@ -1,0 +1,5 @@
+- id: kb-ae-001
+  topic: storage
+  text: [SAMPLE UAE KB] Keep Daily Brew cold brew refrigerated at 2–6°C. Once
+opened, finish within 7 days. Store coffee beans in an airtight container away from
+sunlight and heat; use within 4 weeks of opening.

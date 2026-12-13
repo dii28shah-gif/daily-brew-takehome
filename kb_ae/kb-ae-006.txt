@@ -1,0 +1,6 @@
+- id: kb-ae-006
+  topic: products
+  text: [SAMPLE UAE KB] Daily Brew Classic Cold Brew (200 ml x 6 pack) costs AED 39
+and Hazelnut Cold Brew (200 ml x 6 pack) costs AED 42 (zero added sugar, 100%
+Arabica). Medium-Dark Roast Coffee Beans (250 g) cost AED 29, and Instant Coffee
+(100 g jar) costs AED 19.

@@ -1,0 +1,9 @@
+{
+  "country": "ae",
+  "name": "Dubai (UAE)",
+  "currency": "AED",
+  "kb_dir": "kb_ae",
+  "languages": ["English", "Arabic"],
+  "results_path": "results_improved_ae.json",
+  "prompt_note": "You are serving Daily Brew Dubai (UAE) customers. Use only AED prices and UAE delivery rules from the knowledge base below—never quote Indian prices, INR, or Indian promo codes. If the customer writes in Arabic, reply in clear, polite Arabic. Never give medical advice; for pregnancy, heart conditions, or medication questions, advise consulting a doctor."
+}

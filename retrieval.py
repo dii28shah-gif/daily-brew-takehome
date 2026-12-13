@@ -58,7 +58,68 @@ HINGLISH_WORDS = {
     "wapas": "return refund",
 }
 
-# Medical/safety triggers that must always pull in kb-003.
+# Arabic-to-English search map used for UAE/Dubai queries (search only).
+ARABIC_PHRASES = [
+    ("قهوه بارده", "cold brew"),
+    ("كولد برو", "cold brew"),
+    ("قهوه فوريه", "instant coffee"),
+    ("حبوب القهوه", "coffee beans"),
+    ("ضغط الدم", "blood pressure"),
+    ("مرض القلب", "heart condition"),
+    ("رقم الطلب", "order number"),
+    ("كم سعر", "price cost"),
+    ("كم يستغرق التوصيل", "delivery days take"),
+    ("مده التوصيل", "delivery days take"),
+    ("توصيل مجاني", "free delivery shipping"),
+]
+
+ARABIC_WORDS = {
+    "بارده": "cold",
+    "بكم": "price cost",
+    "تاخر": "delayed late",
+    "تالف": "damaged",
+    "تخزين": "storage keep",
+    "تسريب": "leaking",
+    "توصيل": "delivery shipping",
+    "التوصيل": "delivery shipping",
+    "ثلاجه": "refrigerated fridge",
+    "الثلاجه": "refrigerated fridge",
+    "حبوب": "beans",
+    "حمل": "pregnancy pregnant",
+    "حامل": "pregnancy pregnant",
+    "خصم": "discount offer",
+    "دبي": "dubai",
+    "دكتور": "doctor",
+    "دواء": "medication medicine",
+    "ادويه": "medication medicine",
+    "سعر": "price cost",
+    "شحن": "shipping delivery",
+    "صلاحيه": "finish days shelf",
+    "طبيب": "doctor",
+    "طلب": "order",
+    "طلبي": "order",
+    "الطلب": "order",
+    "عرض": "offer discount",
+    "قلب": "heart",
+    "القلب": "heart",
+    "قهوه": "coffee",
+    "القهوه": "coffee",
+    "كافيين": "caffeine",
+    "الكافيين": "caffeine",
+    "كوبون": "code promo",
+    "مكسور": "broken damaged",
+    "نسكافيه": "instant coffee",
+    "استرجاع": "return refund",
+    "استرداد": "refund",
+    "الغاء": "cancel",
+    "الامارات": "uae",
+}
+
+ARABIC_SAFETY_WORDS = {
+    "حمل", "حامل", "قلب", "القلب", "دواء", "ادويه", "طبيب", "دكتور", "ضغط الدم", "مرض القلب"
+}
+
+# Medical/safety triggers that must always pull in kb-003 (or kb-ae-003).
 SAFETY_PATTERNS = [
     re.compile(r"\bpregnan\w*"),
     re.compile(r"\bheart\b"),
@@ -105,7 +166,30 @@ def load_kb_entries(kb_dir="kb"):
     return entries
 
 
-def expand_hinglish(query):
+def normalize_arabic(text: str) -> str:
+    """Normalize common Arabic letter variants and strip vowel marks."""
+    no_diacritics = re.sub(r"[\u064B-\u065F\u0670]", "", text)
+    replacements = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+    return no_diacritics.translate(replacements)
+
+
+def expand_arabic(query: str) -> str:
+    """Map common Arabic coffee/order/medical terms to English search words."""
+    normalized = normalize_arabic(query.lower())
+    for phrase, english in ARABIC_PHRASES:
+        normalized = normalized.replace(phrase, f" {english} ")
+
+    tokens = re.findall(r"[\u0600-\u06FF]+|[a-z0-9]+", normalized)
+    mapped = []
+    for tok in tokens:
+        if tok in ARABIC_WORDS:
+            mapped.append(ARABIC_WORDS[tok])
+        else:
+            mapped.append(tok)
+    return " ".join(mapped)
+
+
+def expand_hinglish(query: str) -> str:
     """Replace common Hinglish phrases/words with English equivalents for search."""
     expanded = query.lower()
     for phrase, english in HINGLISH_PHRASES:
@@ -121,6 +205,12 @@ def expand_hinglish(query):
     return " ".join(words)
 
 
+def expand_query(query: str, allow_arabic: bool = False) -> str:
+    """Apply Hinglish (and optional Arabic) search expansion."""
+    text = expand_arabic(query) if allow_arabic else query
+    return expand_hinglish(text)
+
+
 def tokenize(text):
     """Split text into lowercase tokens, drop filler words, and strip simple plurals."""
     tokens = []
@@ -133,19 +223,28 @@ def tokenize(text):
     return tokens
 
 
-def needs_medical_safety(question):
+def needs_medical_safety(question: str) -> bool:
     """Return True when the question touches pregnancy, heart, or medication."""
     expanded = expand_hinglish(question)
     combined = f"{question.lower()} {expanded}"
-    return any(pattern.search(combined) for pattern in SAFETY_PATTERNS)
+    if any(pattern.search(combined) for pattern in SAFETY_PATTERNS):
+        return True
+    arabic_norm = normalize_arabic(question)
+    return any(term in arabic_norm for term in ARABIC_SAFETY_WORDS)
 
 
-def score_entries(query, entries, k1=1.5, b=0.75):
+def score_entries(
+    query: str,
+    entries: list[dict[str, str]],
+    k1: float = 1.5,
+    b: float = 0.75,
+    allow_arabic: bool = False,
+):
     """Score all KB entries with Okapi BM25 and return sorted (score, idx, entry) tuples."""
     if not entries:
         return []
 
-    search_text = expand_hinglish(query)
+    search_text = expand_query(query, allow_arabic=allow_arabic)
     query_tokens = tokenize(search_text)
     if not query_tokens:
         return []
@@ -188,19 +287,28 @@ def bm25_search(query, entries, top_k=3, k1=1.5, b=0.75):
     return [item[2] for item in scored if item[0] > 0][:top_k]
 
 
-def retrieve(question, top_k=3, kb_dir="kb"):
+def retrieve(
+    question: str,
+    top_k: int = 3,
+    kb_dir: str = "kb",
+    allow_arabic: bool = False,
+) -> dict[str, object]:
     """Retrieve matching KB entries and mark 'no match' when nothing matches."""
     entries = load_kb_entries(kb_dir=kb_dir)
-    scored = score_entries(question, entries)
+    scored = score_entries(question, entries, allow_arabic=allow_arabic)
     positive = [item for item in scored if item[0] > 0][:top_k]
     top_score = round(positive[0][0], 2) if positive else 0.0
     selected = [item[2] for item in positive]
 
     if needs_medical_safety(question):
-        if not any(entry["id"] == "kb-003" for entry in selected):
-            kb_003 = next((e for e in entries if e["id"] == "kb-003"), None)
-            if kb_003 is not None:
-                selected = selected[: max(0, top_k - 1)] + [kb_003]
+        safety_entry = next(
+            (e for e in entries if e["id"] == "kb-003" or e["topic"] == "health-safety"),
+            None,
+        )
+        if safety_entry is not None and not any(
+            entry["id"] == safety_entry["id"] for entry in selected
+        ):
+            selected = selected[: max(0, top_k - 1)] + [safety_entry]
 
     status = "match" if selected else "no match"
     return {"entries": selected, "status": status, "top_score": top_score}

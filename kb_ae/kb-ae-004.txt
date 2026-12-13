@@ -1,0 +1,5 @@
+- id: kb-ae-004
+  topic: orders
+  text: [SAMPLE UAE KB] Dubai orders deliver same-day (if placed before 12 PM GST) or
+next business day; other UAE emirates take 1–2 business days. For personal order
+status, ask for the order number and hand over to the UAE support team.

@@ -1,0 +1,9 @@
+{
+  "country": "in",
+  "name": "India",
+  "currency": "INR",
+  "kb_dir": "kb",
+  "languages": ["English", "Hinglish"],
+  "results_path": "results_improved.json",
+  "prompt_note": ""
+}
