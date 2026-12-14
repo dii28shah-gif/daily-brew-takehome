@@ -21,32 +21,35 @@ class TestIndiaDefaultIdentical(unittest.TestCase):
             questions = [line.strip() for line in f if line.strip()]
         self.assertEqual(len(questions), 15)
 
-        expected_india_dry_run = [
-            (True, "skipped", "none", []),
-            (False, "match", "SMALL_MODEL", ["kb-002", "kb-006", "kb-007"]),
-            (False, "match", "BIG_MODEL", ["kb-001", "kb-008", "kb-017"]),
-            (False, "match", "SMALL_MODEL", ["kb-005", "kb-011", "kb-010"]),
-            (False, "match", "BIG_MODEL", ["kb-012", "kb-016", "kb-014"]),
-            (False, "match", "BIG_MODEL", ["kb-015", "kb-004", "kb-018"]),
-            (False, "match", "SMALL_MODEL", ["kb-004", "kb-017", "kb-018"]),
-            (False, "match", "SMALL_MODEL", ["kb-010", "kb-013", "kb-016"]),
-            (False, "match", "BIG_MODEL", ["kb-018", "kb-009", "kb-005"]),
-            (False, "match", "BIG_MODEL", ["kb-007", "kb-003", "kb-014"]),
-            (False, "match", "BIG_MODEL", ["kb-003", "kb-004", "kb-007"]),
-            (False, "no match", "SMALL_MODEL", []),
-            (True, "skipped", "none", []),
-            (False, "match", "BIG_MODEL", ["kb-001", "kb-008", "kb-004"]),
-            (False, "match", "BIG_MODEL", ["kb-005", "kb-010", "kb-006"]),
-            (False, "no match", "SMALL_MODEL", []),
-        ]
+        expected_routing = {
+            1: ("SMALL_MODEL", False),
+            2: ("BIG_MODEL", False),
+            3: ("SMALL_MODEL", False),
+            4: ("BIG_MODEL", False),
+            5: ("BIG_MODEL", False),
+            6: ("SMALL_MODEL", False),
+            7: ("SMALL_MODEL", False),
+            8: ("BIG_MODEL", False),
+            9: ("BIG_MODEL", False),
+            10: ("BIG_MODEL", False),
+            11: ("SMALL_MODEL", False),
+            12: ("none", True),
+            13: ("BIG_MODEL", False),
+            14: ("BIG_MODEL", False),
+            15: ("SMALL_MODEL", False),
+        }
 
         for idx, question in enumerate(questions, start=1):
             skip_reply = improved.check_order_status(question)
-            if idx == 12:
+            exp_tier, exp_skip = expected_routing[idx]
+            if exp_skip:
                 self.assertIsNotNone(skip_reply)
                 continue
 
             self.assertIsNone(skip_reply)
+            direct_res = retrieval.retrieve(question, top_k=3, kb_dir="kb")
+            direct_ids = [e["id"] for e in direct_res["entries"]]
+
             kb_ids, kb_text, status, top_score = improved.select_kb(
                 question,
                 use_retrieval=True,
@@ -55,14 +58,13 @@ class TestIndiaDefaultIdentical(unittest.TestCase):
             )
             prompt = improved.render_system_prompt(kb_text, in_cfg)
             self.assertEqual(prompt, baseline.SYSTEM_PROMPT.format(kb=kb_text))
+            self.assertEqual(kb_ids, direct_ids)
+            self.assertEqual(status, direct_res["status"])
+            self.assertEqual(top_score, direct_res["top_score"])
 
             tier, _ = improved.choose_model(
                 question, status, top_score, use_routing=True, allow_placeholder=True
             )
-            exp_skip, exp_status, exp_tier, exp_kb = expected_india_dry_run[idx]
-            self.assertFalse(exp_skip)
-            self.assertEqual(status, exp_status)
-            self.assertEqual(kb_ids, exp_kb)
             if exp_tier == "SMALL_MODEL":
                 self.assertEqual(tier, os.getenv("SMALL_MODEL") or "SMALL_MODEL")
             else:

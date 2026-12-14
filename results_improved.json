@@ -1,0 +1,80 @@
+[
+  {
+    "question": "How do I make cold brew at home using your coffee?",
+    "answer": "To make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+    "input_tokens": 269,
+    "output_tokens": 38,
+    "latency_s": 4.46,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-002",
+      "kb-006",
+      "kb-007"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "simple single-topic",
+    "cache_hit": false,
+    "prompt_hash": "cc227835ef6823ec6d5cf13b5e80835ec956337b47539ffb11f70e628c49567f",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "How long does Daily Brew cold brew last after opening, and at what temperature should I keep it?",
+    "answer": "Once opened, Daily Brew cold brew should be finished within 7 days, and it should be kept refrigerated at 2–6°C!",
+    "input_tokens": 276,
+    "output_tokens": 372,
+    "latency_s": 30.3,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-001",
+      "kb-008",
+      "kb-017"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "multi-part question",
+    "cache_hit": false,
+    "prompt_hash": "8052d6288ab91c2e88909804908a1fbe696d8110fe0ea863f2032f8788813c0a",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "How much caffeine is in one bottle of Daily Brew cold brew compared to your instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine, while one cup of our instant coffee has about 60 mg. This makes our cold brew stronger than our instant coffee.",
+    "input_tokens": 265,
+    "output_tokens": 47,
+    "latency_s": 3.94,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-005",
+      "kb-011",
+      "kb-010"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "simple single-topic",
+    "cache_hit": false,
+    "prompt_hash": "d46dbbdec33db0f30fd0c33873c900d006786ad31b5fdac5e84e07c2f9e5974f",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  }
+]

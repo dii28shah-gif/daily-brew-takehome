@@ -1,0 +1,127 @@
+[
+  {
+    "topic": "brewing",
+    "question": "How do I make cold brew?",
+    "expected_id": "kb-002"
+  },
+  {
+    "topic": "brewing",
+    "question": "What water temperature works best for French press with your beans?",
+    "expected_id": "kb-007"
+  },
+  {
+    "topic": "brewing",
+    "question": "How should I prepare a cup of instant coffee?",
+    "expected_id": "kb-006"
+  },
+  {
+    "topic": "brewing",
+    "question": "Instant coffee ghar par kaise banaye?",
+    "expected_id": "kb-006"
+  },
+  {
+    "topic": "brewing",
+    "question": "Cold brew ko ghar pe steep karne ka ratio kya hai?",
+    "expected_id": "kb-002"
+  },
+  {
+    "topic": "storage",
+    "question": "Can I put Daily Brew cold brew bottles in the freezer?",
+    "expected_id": "kb-009"
+  },
+  {
+    "topic": "storage",
+    "question": "When does an unopened cold brew bottle expire?",
+    "expected_id": "kb-008"
+  },
+  {
+    "topic": "storage",
+    "question": "How should I store opened coffee beans?",
+    "expected_id": "kb-001"
+  },
+  {
+    "topic": "storage",
+    "question": "Instant coffee jar kholne ke baad kitne mahine tak fresh rehta hai?",
+    "expected_id": "kb-008"
+  },
+  {
+    "topic": "storage",
+    "question": "Cold brew khulne ke baad fridge mein rakhna zaroori hai?",
+    "expected_id": "kb-001"
+  },
+  {
+    "topic": "caffeine",
+    "question": "How much caffeine is in a 250 ml cup brewed from beans?",
+    "expected_id": "kb-010"
+  },
+  {
+    "topic": "caffeine",
+    "question": "Which has less caffeine, instant coffee or cold brew?",
+    "expected_id": "kb-011"
+  },
+  {
+    "topic": "caffeine",
+    "question": "Ek bottle cold brew mein kitna caffeine milega?",
+    "expected_id": "kb-005"
+  },
+  {
+    "topic": "caffeine",
+    "question": "Kya aap decaf coffee rakhte hain?",
+    "expected_id": "kb-010"
+  },
+  {
+    "topic": "products",
+    "question": "What is the cost of the 250 g roast beans bag?",
+    "expected_id": "kb-013"
+  },
+  {
+    "topic": "products",
+    "question": "Are Daily Brew cold brews vegan and dairy-free?",
+    "expected_id": "kb-014"
+  },
+  {
+    "topic": "products",
+    "question": "What is the rate for Hazelnut Cold Brew 6-pack?",
+    "expected_id": "kb-012"
+  },
+  {
+    "topic": "products",
+    "question": "Instant coffee ke 100 g jar ka daam kya hai?",
+    "expected_id": "kb-013"
+  },
+  {
+    "topic": "offers",
+    "question": "What is the shipping charge if my cart total is under ₹499?",
+    "expected_id": "kb-015"
+  },
+  {
+    "topic": "offers",
+    "question": "How much do I save with the Starter Trio combo?",
+    "expected_id": "kb-016"
+  },
+  {
+    "topic": "offers",
+    "question": "Pehle order pe koi discount coupon milta hai kya?",
+    "expected_id": "kb-015"
+  },
+  {
+    "topic": "orders",
+    "question": "Can I edit my delivery address after placing an order?",
+    "expected_id": "kb-017"
+  },
+  {
+    "topic": "orders",
+    "question": "What is your return policy on opened coffee packs?",
+    "expected_id": "kb-018"
+  },
+  {
+    "topic": "orders",
+    "question": "Order ship hone mein kitne business days lagte hain?",
+    "expected_id": "kb-004"
+  },
+  {
+    "topic": "orders",
+    "question": "Wrong item aaya hai delivery mein, refund kaise milega?",
+    "expected_id": "kb-018"
+  }
+]

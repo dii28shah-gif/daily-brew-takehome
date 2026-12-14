@@ -6,11 +6,62 @@ from collections import Counter
 
 # Common English and Hinglish filler words ignored during BM25 scoring.
 STOPWORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",
-    "for", "from", "has", "have", "how", "i", "if", "in", "is", "it", "me",
-    "my", "of", "on", "or", "that", "the", "this", "to", "what", "when",
-    "with", "you", "your",
+    "a", "about", "an", "and", "any", "are", "as", "at", "be", "by", "can",
+    "could", "do", "does", "each", "every", "for", "from", "give", "has",
+    "have", "how", "i", "if", "in", "is", "it", "just", "know", "like",
+    "many", "me", "much", "my", "need", "of", "on", "or", "please", "should",
+    "some", "tell", "that", "the", "their", "them", "they", "this", "to",
+    "very", "want", "was", "well", "were", "what", "when", "which", "will",
+    "with", "would", "you", "your",
     "aur", "hai", "hain", "ka", "ke", "ki", "ko", "kya", "mein",
+}
+
+# Product phrases treated as single tokens so product-specific entries rank higher.
+PRODUCT_PHRASES = [
+    ("cold brews", "cold_brew"),
+    ("cold brew", "cold_brew"),
+    ("instant coffee", "instant_coffee"),
+    ("coffee beans", "coffee_beans bean"),
+    ("coffee bean", "coffee_beans bean"),
+]
+PRODUCT_TOKENS = {"cold_brew", "instant_coffee", "coffee_beans"}
+
+# Small canonical synonym map applied to stemmed tokens (docs and queries alike).
+SYNONYMS = {
+    "make": "brew",
+    "prepare": "brew",
+    "banate": "brew",
+    "banaye": "brew",
+    "banayein": "brew",
+    "mix": "brew",
+    "brew": "brew",
+    "last": "fresh",
+    "expire": "fresh",
+    "expiry": "fresh",
+    "fresh": "fresh",
+    "shelf": "fresh",
+    "chalega": "fresh",
+    "chalegi": "fresh",
+    "price": "price",
+    "cost": "price",
+    "rate": "price",
+    "daam": "price",
+    "kimat": "price",
+    "charge": "price",
+    "fee": "price",
+    "discount": "offer",
+    "offer": "offer",
+    "coupon": "offer",
+    "promo": "offer",
+    "deal": "offer",
+    "chhoot": "offer",
+    "sasta": "offer",
+    "deliver": "deliver",
+    "delivery": "deliver",
+    "ship": "deliver",
+    "freeze": "freeze",
+    "freezer": "freeze",
+    "freez": "freeze",
 }
 
 # Hinglish-to-English search map applied ONLY before BM25 retrieval.
@@ -211,14 +262,41 @@ def expand_query(query: str, allow_arabic: bool = False) -> str:
     return expand_hinglish(text)
 
 
-def tokenize(text):
-    """Split text into lowercase tokens, drop filler words, and strip simple plurals."""
+def stem_word(word: str) -> str:
+    """Strip simple plural (-s/-ies) and -ing endings."""
+    if len(word) > 5 and word.endswith("ing"):
+        base = word[:-3]
+        if len(base) >= 3 and base[-1] == base[-2]:
+            base = base[:-1]
+        return base
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def tokenize(text: str) -> list[str]:
+    """Normalize brand/phrases, drop filler words, stem plurals/-ing, and apply synonyms."""
+    cleaned = text.lower()
+    # Remove the brand name so "brew" is not treated as a brand noise word.
+    cleaned = re.sub(r"\bdaily\s+brew\b", " ", cleaned)
+    # Keep "last year/month/..." from matching shelf-life synonyms.
+    cleaned = re.sub(
+        r"\blast\s+(year|month|week|night|time|match|game|season|final)\b",
+        r"previous \1",
+        cleaned,
+    )
+    for phrase, replacement in PRODUCT_PHRASES:
+        cleaned = re.sub(rf"\b{re.escape(phrase)}\b", replacement, cleaned)
+
     tokens = []
-    for word in re.findall(r"[a-z0-9]+", text.lower()):
+    for word in re.findall(r"[a-z0-9_]+", cleaned):
         if word in STOPWORDS:
             continue
-        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-            word = word[:-1]
+        if word not in PRODUCT_TOKENS:
+            word = stem_word(word)
+            word = SYNONYMS.get(word, word)
         tokens.append(word)
     return tokens
 
@@ -257,6 +335,7 @@ def score_entries(
 
     num_docs = len(entries)
     avg_doc_len = sum(len(d) for d in doc_tokens_list) / num_docs
+    query_products = {tok for tok in query_tokens if tok in PRODUCT_TOKENS}
 
     scored = []
     for idx, entry in enumerate(entries):
@@ -274,6 +353,10 @@ def score_entries(
             idf = math.log((num_docs - df + 0.5) / (df + 0.5) + 1.0)
             norm = 1.0 - b + b * (doc_len / avg_doc_len)
             score += idf * ((tf * (k1 + 1.0)) / (tf + k1 * norm))
+
+        # Prefer entries that explicitly match the product phrase asked.
+        if score > 0 and query_products and any(p in tf_counts for p in query_products):
+            score *= 2.0
 
         scored.append((score, idx, entry))
 
