@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew Buddy — Daily Brew Cafe Receipts</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="top-banner">
+    <div class="container">
+      <h1>DAILY BREW // BREW BUDDY</h1>
+      <p class="subtitle">Support Cost &amp; Quality Receipt Counter (Saved Eval + Live Counter)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="receipt-card summary-card" aria-label="Evaluation Summary">
+      <div class="receipt-head">
+        <span>COUNTER SUMMARY</span>
+        <span id="price-meta">Loading prices...</span>
+      </div>
+      <div class="table-wrap">
+        <table id="summary-table">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Avg In</th>
+              <th>Avg Out</th>
+              <th>Cost / 1k (₹)</th>
+              <th>Avg Lat (s)</th>
+              <th>Good / 15</th>
+            </tr>
+          </thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+      </div>
+      <p id="formula-text" class="formula-note"></p>
+    </section>
+
+    <section class="receipt-card live-card" aria-label="Ask Live">
+      <div class="receipt-head">
+        <span>ASK LIVE COUNTER</span>
+        <span>Calls API only on click (not saved to eval)</span>
+      </div>
+      <form id="ask-form" class="ask-form">
+        <label for="question-input" class="sr-only">Customer question</label>
+        <textarea
+          id="question-input"
+          rows="2"
+          placeholder="Ask a customer question (English, Hinglish, or Arabic for Dubai)..."
+        ></textarea>
+
+        <div class="controls-row">
+          <label class="select-label">
+            Market:
+            <select id="country-select">
+              <option value="in">India (INR / kb)</option>
+              <option value="ae">Dubai UAE (AED / sample kb_ae)</option>
+            </select>
+          </label>
+          <label class="check-label"><input type="checkbox" id="opt-retrieval" checked /> Retrieval</label>
+          <label class="check-label"><input type="checkbox" id="opt-skip" checked /> Order Skip</label>
+          <label class="check-label"><input type="checkbox" id="opt-routing" checked /> Routing</label>
+          <label class="check-label"><input type="checkbox" id="opt-cache" checked /> Cache</label>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" id="ask-btn">Ask live</button>
+          <span id="live-status" class="status-msg" role="status"></span>
+        </div>
+      </form>
+      <div id="live-error" class="error-banner" hidden></div>
+      <div id="live-receipt-slot"></div>
+    </section>
+
+    <section aria-label="Saved Comparison Receipts">
+      <h2 class="section-title">SAVED 15-QUESTION RECEIPTS</h2>
+      <div id="receipts-list" class="receipts-list"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
