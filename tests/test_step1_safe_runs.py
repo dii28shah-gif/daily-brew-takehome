@@ -262,6 +262,52 @@ class TestIncrementalSaveAndSafeResume(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_persistent_503_skips_question_continues_and_prints_done_count(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            copy_kb_and_questions(
+                tmpdir,
+                [
+                    "Do you sell decaf coffee?",
+                    "Is it safe during pregnancy?",
+                    "How do I make cold brew?",
+                ],
+            )
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(tmpdir)
+                err_503 = errors.APIError(
+                    503, {"error": {"message": "Overloaded", "status": "UNAVAILABLE"}}
+                )
+
+                def fake_call_llm(system, user, model=None):
+                    if "pregnancy" in user:
+                        raise err_503
+                    baseline.rate_limit_excluded_s = 0.0
+                    return f"Reply for: {user}", 10, 5
+
+                buf = io.StringIO()
+                with patch.dict(
+                    os.environ, {"BIG_MODEL": "big-test", "SMALL_MODEL": "small-test"}
+                ):
+                    with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+                        with patch.object(improved.time, "sleep"):
+                            with redirect_stdout(buf):
+                                improved.main([])
+
+                out = buf.getvalue()
+                self.assertIn("2 of 3 done", out)
+                self.assertIn("Skipped due to persistent 503:", out)
+                self.assertIn("Is it safe during pregnancy?", out)
+
+                with open("results_improved.json", encoding="utf-8") as f:
+                    saved = json.load(f)
+                self.assertEqual(
+                    [r["question"] for r in saved],
+                    ["Do you sell decaf coffee?", "How do I make cold brew?"],
+                )
+            finally:
+                os.chdir(old_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()

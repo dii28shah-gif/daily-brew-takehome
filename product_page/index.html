@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Brew — Cold Brew</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="offer-banner" class="offer-banner" hidden></div>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <span class="brand">DAILY BREW</span>
+      <nav class="product-nav" aria-label="Choose product">
+        <a href="?product=classic" id="nav-classic">Classic</a>
+        <a href="?product=hazelnut" id="nav-hazelnut">Hazelnut</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="error-box" class="card error-card" hidden></section>
+
+    <article id="product-view" hidden>
+      <section class="card hero-card">
+        <h1 id="product-title"></h1>
+        <p id="product-tagline" class="tagline"></p>
+        <div class="price-row">
+          <span id="product-price" class="price"></span>
+          <span id="product-mrp" class="mrp"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Why You Will Like It</h2>
+        <ul id="benefits-list" class="benefits-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Ingredients</h2>
+        <p id="ingredients-text"></p>
+        <h2>How to Serve</h2>
+        <p id="serve-text"></p>
+      </section>
+
+      <section class="card">
+        <h2>FAQs</h2>
+        <div id="faqs-list" class="stack-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Customer Reviews</h2>
+        <p id="reviews-label" class="sample-note"></p>
+        <div id="reviews-list" class="stack-list"></div>
+      </section>
+    </article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

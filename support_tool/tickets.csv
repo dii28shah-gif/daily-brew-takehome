@@ -1,0 +1,23 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9100112567,2026-12-11T10:09:09,email,Please update me on my parcel,open
+T504,9100112567,2026-12-11T15:09:09,email,Please update me on my parcel,open
+T505,9100045769,2026-12-12T04:20:12,email,Please update me on my parcel,open
+T506,9100045769,2026-12-12T09:20:12,email,Order not received yet,open
+T507,9100249874,2026-12-12T19:40:00,email,where is my order?,open
+T508,9100249874,2026-12-13T00:40:00,whatsapp,mera order kab aayega?,open
+T509,9100133596,2026-12-03T10:21:38,email,Please update me on my parcel,open
+T510,9100133596,2026-12-03T15:21:38,whatsapp,Order not received yet,open
+T511,9100231319,2026-12-07T09:30:22,whatsapp,where is my order?,open
+T512,9100231319,2026-12-07T14:30:22,whatsapp,where is my order?,open
+T513,9100134833,2026-11-29T23:27:00,email,where is my order?,open
+T514,9100134833,2026-11-30T04:27:00,whatsapp,Please update me on my parcel,open
+T515,9100402025,2026-12-07T14:07:34,email,Order not received yet,open
+T516,9100277088,2026-12-01T22:37:48,email,Tracking is not moving,open
+T517,9100082879,2026-12-13T09:43:52,whatsapp,where is my order?,open
+T518,9100158336,2026-12-07T16:38:21,email,Please update me on my parcel,open
+T519,9100290695,2026-12-12T09:59:28,whatsapp,mera order kab aayega?,open
+T520,9100341412,2026-12-08T03:01:37,email,Please update me on my parcel,open
+T521,9100190498,2026-12-12T23:29:11,email,Tracking is not moving,open
+T522,9100393366,2026-12-01T12:40:40,email,Tracking is not moving,open

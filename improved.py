@@ -7,6 +7,8 @@ import re
 import time
 from typing import Any, Optional
 
+from google.genai import errors
+
 import baseline
 import retrieval
 
@@ -551,6 +553,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     cache: dict[str, dict[str, Any]] = {}
     saved_results = {} if args.fresh else load_saved_results(results_path)
     results: list[dict[str, Any]] = []
+    skipped_503: list[tuple[int, str]] = []
 
     for i, question in enumerate(questions):
         try:
@@ -569,6 +572,12 @@ def main(argv: Optional[list[str]] = None) -> None:
                 f"Stopped early: {exc} Saved {len(results)} completed answers to {results_path}."
             )
             raise SystemExit(1) from exc
+        except errors.APIError as exc:
+            if exc.code == 503:
+                print(f"{i + 1:2d}. skipped (503 unavailable): {question}")
+                skipped_503.append((i + 1, question))
+                continue
+            raise
 
         results.append(result)
         # Save incrementally after every question so partial progress is never lost.
@@ -587,7 +596,11 @@ def main(argv: Optional[list[str]] = None) -> None:
         ):
             time.sleep(baseline.QUESTION_PAUSE_S)
 
-    print("done:", len(results), "questions")
+    print(f"{len(results)} of {len(questions)} done")
+    if skipped_503:
+        print("Skipped due to persistent 503:")
+        for q_num, q_text in skipped_503:
+            print(f"  {q_num:2d}. {q_text}")
 
 
 if __name__ == "__main__":

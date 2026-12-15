@@ -3,7 +3,7 @@
 Instructions and context for AI coding tools working on this repository.
 
 ## Project Goal
-Build and optimize **Brew Buddy**, the customer support AI assistant for **Daily Brew** (a D2C coffee brand), for **Part B** of the take-home assignment. Every optimization must be measured against the naive `baseline.py` on cost, latency, token usage, and answer quality. Part A and Part C are out of scope unless explicitly requested.
+Build and optimize **Brew Buddy**, the customer support AI assistant for **Daily Brew** (a D2C coffee brand), for **Part B**, and the internal **"Where is my order?"** lookup tool for **Part C** (`support_tool/`). Part A is out of scope unless explicitly requested.
 
 ## Roadmap Status (Part B Complete)
 - **Phase 1 (Done):** Project setup, knowledge base (`kb/`), test questions (`eval/`), and `baseline.py`.
@@ -35,7 +35,8 @@ Each cost-saving method in `improved.py` is switchable on/off (`--no-retrieval`,
 - `report.py` — Computes per-model INR cost, token averages, latency, and quality table (showing `"pending"` for incomplete data).
 - `judge.py` — Optional LLM-as-a-judge (`SMALL_MODEL`), saving separately to `eval/judge_scores.csv`.
 - `app.py` & `static/` — FastAPI + plain HTML/CSS/JS cafe-receipt comparison UI (`127.0.0.1` only, `textContent` only, live API called only on **"Ask live"**).
-- `tests/` — Automated offline unit tests (all model calls mocked; zero API calls).
+- `tests/` — Automated offline unit tests for Part B (all model calls mocked; zero API calls).
+- `support_tool/` — Part C internal support lookup tool (`orders.csv`, `tickets.csv`, `db.py` SQLite loader/indexes, `app.py` FastAPI, `index.html`, `test_support_tool.py`).
 
 ## Coding Conventions
 - Write **simple, small, well-commented Python** with type hints and UTF-8 everywhere so a student can explain every line in a live interview.
@@ -50,12 +51,14 @@ Each cost-saving method in `improved.py` is switchable on/off (`--no-retrieval`,
 4. Preview routing/retrieval without API calls: `python improved.py --dry-run`
 5. Run baseline & improved evaluations: `python baseline.py` and `python improved.py`
 6. Sync scores & print report: `python scores.py` and `python report.py`
-7. Start the local receipt UI: `python app.py` (open `http://127.0.0.1:8000`)
+7. Start the local receipt UI (Part B): `python app.py` (open `http://127.0.0.1:8000`)
+8. Run Part C tests & start the Part C support tool:
+   `python -m unittest discover -s support_tool -v` and `python support_tool/app.py` (open `http://127.0.0.1:8001`)
 
 ## What NOT to Do (Strict Rules)
 - **Never** read, print, log, or commit `.env` or any API key.
 - **Never** invent benchmark numbers, token counts, latencies, evaluation scores, prices, or fake AI mistakes.
 - **Never** modify `baseline.py` behavior or overwrite `results_baseline.json` / human marks in `eval/scores.csv`.
-- **Never** start Part A or Part C features unless asked.
+- **Never** start Part A features unless asked; keep Part B and Part C cleanly separated (`support_tool/` for Part C).
 - **Never** give medical advice in prompts or KB entries; pregnancy, heart conditions, and medication questions must always direct the customer to consult a doctor.
 - **Always** ask the user when requirements or changes outside scope are unclear.

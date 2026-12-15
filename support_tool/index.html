@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Brew — Support Order Lookup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f6f4ef;
+      color: #241f1a;
+      line-height: 1.45;
+    }
+    header {
+      background: #3d2415;
+      color: #fff;
+      padding: 14px 18px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    main { max-width: 1050px; margin: 0 auto; padding: 14px; }
+    section {
+      background: #fff;
+      border: 1px solid #dfd7cc;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 10px; font-size: 1rem; color: #3d2415; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    input[type="text"] {
+      flex: 1 1 220px;
+      padding: 8px 10px;
+      border: 1px solid #bfb4a4;
+      font-size: 0.95rem;
+    }
+    button {
+      background: #6b3e26;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid #e6dfd5;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 3px;
+      margin-left: 6px;
+    }
+    .badge-stuck { background: #fdecea; color: #9c1f16; border: 1px solid #f5b7b1; }
+    .badge-multi { background: #fff4db; color: #8a5600; border: 1px solid #f2d08a; }
+    .badge-match { background: #e8f4ea; color: #1d6b2d; border: 1px solid #add8b4; }
+    .row-stuck { background: #fff5f4; }
+    .ticket-card {
+      border: 1px solid #dfd7cc;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fcfbf8;
+    }
+    .ticket-stuck { border-left: 4px solid #c0392b; }
+    .ticket-multi { border-top: 3px solid #d48806; }
+    .warn-box {
+      background: #fdecea;
+      color: #8a1f17;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .meta { font-size: 0.85rem; color: #5b5045; margin: 4px 0; }
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      margin-top: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      border: 1px solid #bfb4a4;
+    }
+    .empty-msg { color: #7a2e22; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Daily Brew — Support "Where is my order?" Tool</h1>
+  </header>
+
+  <main>
+    <section aria-label="Order Search">
+      <h2>1. Customer &amp; Order Lookup</h2>
+      <form id="search-form">
+        <input id="search-input" type="text" placeholder="Phone, Order ID (e.g. DB10231), or AWB (e.g. DL883201)" />
+        <button type="submit">Search</button>
+      </form>
+      <div id="search-result"></div>
+    </section>
+
+    <section aria-label="Open Tickets">
+      <h2>2. Open Support Tickets</h2>
+      <div id="tickets-list">Loading open tickets...</div>
+    </section>
+  </main>
+
+  <script>
+    function makeBadge(text, cls) {
+      const span = document.createElement("span");
+      span.className = "badge " + cls;
+      span.textContent = text;
+      return span;
+    }
+
+    function renderSearch(data) {
+      const box = document.getElementById("search-result");
+      box.replaceChildren();
+      if (!data.found) {
+        const p = document.createElement("p");
+        p.className = "empty-msg";
+        p.textContent = data.message;
+        box.appendChild(p);
+        return;
+      }
+
+      const head = document.createElement("p");
+      head.className = "meta";
+      head.textContent = data.customer_name + " (" + data.customer_phone + ") — " + data.orders.length + " order(s), newest first";
+      if (data.multiple_open_tickets) {
+        head.appendChild(makeBadge(data.open_ticket_count + " open tickets", "badge-multi"));
+      }
+      box.appendChild(head);
+
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const hrow = document.createElement("tr");
+      for (const col of ["Order ID", "Created", "Status", "Courier", "AWB", "Items", "Total (₹)"]) {
+        const th = document.createElement("th");
+        th.textContent = col;
+        hrow.appendChild(th);
+      }
+      thead.appendChild(hrow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (const o of data.orders) {
+        const tr = document.createElement("tr");
+        if (o.is_stuck) tr.className = "row-stuck";
+
+        const tdId = document.createElement("td");
+        tdId.textContent = o.order_id;
+        if (data.matched_order_id === o.order_id) {
+          tdId.appendChild(makeBadge("MATCH", "badge-match"));
+        }
+        tr.appendChild(tdId);
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = o.created_at;
+        tr.appendChild(tdDate);
+
+        const tdStatus = document.createElement("td");
+        tdStatus.textContent = o.status;
+        if (o.is_stuck) tdStatus.appendChild(makeBadge("SHIPPED > 7D", "badge-stuck"));
+        tr.appendChild(tdStatus);
+
+        for (const val of [o.courier || "—", o.awb || "—", o.items, o.total]) {
+          const td = document.createElement("td");
+          td.textContent = String(val);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      box.appendChild(wrap);
+    }
+
+    function renderTickets(tickets) {
+      const list = document.getElementById("tickets-list");
+      list.replaceChildren();
+      if (!tickets.length) {
+        const p = document.createElement("p");
+        p.textContent = "No open tickets.";
+        list.appendChild(p);
+        return;
+      }
+
+      for (const t of tickets) {
+        const card = document.createElement("article");
+        const hasStuck = (t.latest_order && t.latest_order.is_stuck) || t.older_stuck_orders.length > 0;
+        card.className = "ticket-card" + (hasStuck ? " ticket-stuck" : "") + (t.multiple_open_tickets ? " ticket-multi" : "");
+
+        const title = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = t.ticket_id + " · " + t.channel + " · " + t.customer_phone + " (" + t.created_at + ")";
+        title.appendChild(strong);
+        if (t.multiple_open_tickets) {
+          title.appendChild(makeBadge(t.open_ticket_count + " OPEN TICKETS", "badge-multi"));
+        }
+        if (t.latest_order && t.latest_order.is_stuck) {
+          title.appendChild(makeBadge("LATEST SHIPPED > 7D", "badge-stuck"));
+        }
+        card.appendChild(title);
+
+        const msg = document.createElement("p");
+        msg.textContent = "Message: " + t.message;
+        card.appendChild(msg);
+
+        const latest = document.createElement("p");
+        latest.className = "meta";
+        if (t.latest_order) {
+          const o = t.latest_order;
+          const track = o.status === "packed" ? "no courier/AWB yet" : (o.courier + " / " + o.awb);
+          latest.textContent = "Latest order: " + o.order_id + " (" + o.status + ", " + o.created_at + ", " + o.items + ", " + track + ")";
+        } else {
+          latest.textContent = "Latest order: none found";
+        }
+        card.appendChild(latest);
+
+        if (t.older_stuck_orders.length > 0) {
+          const warn = document.createElement("div");
+          warn.className = "warn-box";
+          const ids = t.older_stuck_orders.map((o) => o.order_id + " (" + o.created_at + ")").join(", ");
+          warn.textContent = "Warning: older order(s) still shipped > 7 days: " + ids;
+          card.appendChild(warn);
+        }
+
+        const label = document.createElement("label");
+        label.className = "meta";
+        label.textContent = "Suggested reply (editable before sending):";
+        card.appendChild(label);
+
+        const area = document.createElement("textarea");
+        area.value = t.suggested_reply;
+        card.appendChild(area);
+
+        list.appendChild(card);
+      }
+    }
+
+    document.getElementById("search-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = document.getElementById("search-input").value;
+      const res = await fetch("/api/search?q=" + encodeURIComponent(q));
+      renderSearch(await res.json());
+    });
+
+    fetch("/api/tickets")
+      .then((r) => r.json())
+      .then((d) => renderTickets(d.tickets));
+  </script>
+</body>
+</html>

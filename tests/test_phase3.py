@@ -71,7 +71,7 @@ class TestCallLlmOptionalModelAnd503Retry(unittest.TestCase):
                         text, _, _ = baseline.call_llm("sys", "user")
 
         self.assertEqual(text, "recovered")
-        mock_sleep.assert_called_once_with(baseline.RETRY_DELAY_S)
+        mock_sleep.assert_called_once_with(10.0)
         self.assertAlmostEqual(baseline.rate_limit_excluded_s, 5.25, places=2)
 
     def test_call_llm_raises_after_max_503_retries_and_does_not_retry_400(self):
@@ -82,9 +82,7 @@ class TestCallLlmOptionalModelAnd503Retry(unittest.TestCase):
             400, {"error": {"message": "Bad request", "status": "INVALID_ARGUMENT"}}
         )
         fake_client = MagicMock()
-        fake_client.models.generate_content.side_effect = [err_503] * (
-            baseline.MAX_RETRIES + 1
-        )
+        fake_client.models.generate_content.side_effect = [err_503] * 7
 
         with patch.dict(
             os.environ, {"GEMINI_API_KEY": "fake-key", "BIG_MODEL": "big-test"}
@@ -93,7 +91,10 @@ class TestCallLlmOptionalModelAnd503Retry(unittest.TestCase):
                 with patch.object(baseline.time, "sleep") as mock_sleep:
                     with self.assertRaises(errors.APIError):
                         baseline.call_llm("sys", "user")
-                    self.assertEqual(mock_sleep.call_count, baseline.MAX_RETRIES)
+                    self.assertEqual(
+                        [c.args[0] for c in mock_sleep.call_args_list],
+                        [10.0, 20.0, 40.0, 60.0, 60.0, 60.0],
+                    )
 
             fake_client.models.generate_content.reset_mock()
             fake_client.models.generate_content.side_effect = err_400

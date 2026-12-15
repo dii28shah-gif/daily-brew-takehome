@@ -11,6 +11,7 @@ load_dotenv()
 # Retry and pacing settings for Gemini API rate limits (HTTP 429) and 503.
 MAX_RETRIES = 3
 RETRY_DELAY_S = 5.0
+RETRY_503_WAITS = (10.0, 20.0, 40.0, 60.0, 60.0, 60.0)
 QUESTION_PAUSE_S = 2.0
 
 # Tracks seconds spent in failed 429/503 attempts and retry sleeps for the
@@ -63,7 +64,9 @@ def call_llm(system: str, user: str, model: Optional[str] = None) -> tuple[str, 
         temperature=0,
     )
 
-    for attempt in range(MAX_RETRIES + 1):
+    retries_429 = 0
+    retries_503 = 0
+    while True:
         attempt_start = time.time()
         try:
             response = client.models.generate_content(
@@ -86,9 +89,14 @@ def call_llm(system: str, user: str, model: Optional[str] = None) -> tuple[str, 
                 raise DailyQuotaError(
                     "Daily Gemini API quota exhausted. Stopping without retrying."
                 ) from e
-            if e.code in (429, 503) and attempt < MAX_RETRIES:
-                # Wait with linear backoff, then exclude both the failed attempt and sleep.
-                time.sleep(RETRY_DELAY_S * (attempt + 1))
+            if e.code == 503 and retries_503 < len(RETRY_503_WAITS):
+                time.sleep(RETRY_503_WAITS[retries_503])
+                retries_503 += 1
+                rate_limit_excluded_s += time.time() - attempt_start
+                continue
+            if e.code == 429 and retries_429 < MAX_RETRIES:
+                retries_429 += 1
+                time.sleep(RETRY_DELAY_S * retries_429)
                 rate_limit_excluded_s += time.time() - attempt_start
                 continue
             # Never save an error message as an answer; raise on other errors or max retries.

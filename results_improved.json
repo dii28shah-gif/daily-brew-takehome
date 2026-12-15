@@ -2,20 +2,20 @@
   {
     "question": "How do I make cold brew at home using your coffee?",
     "answer": "To make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
-    "input_tokens": 269,
+    "input_tokens": 284,
     "output_tokens": 38,
-    "latency_s": 4.46,
+    "latency_s": 2.62,
     "skipped_llm": false,
     "kb_ids": [
       "kb-002",
-      "kb-006",
-      "kb-007"
+      "kb-007",
+      "kb-014"
     ],
     "retrieval_status": "match",
     "model": "gemini-3.1-flash-lite",
     "route_reason": "simple single-topic",
     "cache_hit": false,
-    "prompt_hash": "cc227835ef6823ec6d5cf13b5e80835ec956337b47539ffb11f70e628c49567f",
+    "prompt_hash": "28e6662656abae41a0c660d22885f2daed99b90a7994b729cddb1532e4d1344e",
     "switches": {
       "retrieval": true,
       "skip": true,
@@ -23,25 +23,103 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "How long does Daily Brew cold brew last after opening, and at what temperature should I keep it?",
-    "answer": "Once opened, Daily Brew cold brew should be finished within 7 days, and it should be kept refrigerated at 2–6°C!",
+    "answer": "Once opened, Daily Brew cold brew should be finished within 7 days! Be sure to keep it refrigerated at 2–6°C to stay fresh.",
     "input_tokens": 276,
-    "output_tokens": 372,
-    "latency_s": 30.3,
+    "output_tokens": 359,
+    "latency_s": 190.82,
     "skipped_llm": false,
     "kb_ids": [
-      "kb-001",
       "kb-008",
+      "kb-001",
       "kb-017"
     ],
     "retrieval_status": "match",
     "model": "gemini-3.8-flash",
     "route_reason": "multi-part question",
     "cache_hit": false,
-    "prompt_hash": "8052d6288ab91c2e88909804908a1fbe696d8110fe0ea863f2032f8788813c0a",
+    "prompt_hash": "f781235a90b1a9c5ba9fa5b134516a48f4e3767a999b5529e7fb681832d1c801",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": true
+  },
+  {
+    "question": "How much caffeine is in one bottle of Daily Brew cold brew compared to your instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine, while one cup of our instant coffee has about 60 mg. This means our cold brew is stronger than our instant coffee. If you prefer less caffeine, you can pick our instant coffee or dilute the cold brew with water or milk.",
+    "input_tokens": 277,
+    "output_tokens": 70,
+    "latency_s": 10.91,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-005",
+      "kb-011",
+      "kb-016"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "simple single-topic",
+    "cache_hit": false,
+    "prompt_hash": "708803bb847fb821a16a1a55d0b6cf5135af5598b9c77a82646b90f062f9e093",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": true
+  },
+  {
+    "question": "What is the price of Daily Brew Classic Cold Brew 6-pack and does it have added sugar?",
+    "answer": "The Daily Brew Classic Cold Brew (200 ml x 6 pack) is priced at ₹540 (MRP ₹600), and it contains zero added sugar!",
+    "input_tokens": 314,
+    "output_tokens": 332,
+    "latency_s": 132.69,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-012",
+      "kb-016",
+      "kb-008"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "multi-part question",
+    "cache_hit": false,
+    "prompt_hash": "f41342a536afd4c39d53881047174d9af36077e673e62d8571bc75dd4f5c3a99",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": true
+  },
+  {
+    "question": "Do you have any discount code for first-time buyers and what is the free shipping threshold?",
+    "answer": "Yes, we do! \n\nNew customers can get **15% off** their first order using the promo code **BREW15** at checkout (this cannot be combined with other codes). \n\nAs for shipping, standard shipping is **free on orders above ₹499** (orders of ₹499 or less have a ₹50 shipping fee).",
+    "input_tokens": 288,
+    "output_tokens": 338,
+    "latency_s": 73.66,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-015",
+      "kb-004",
+      "kb-018"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "multi-part question",
+    "cache_hit": false,
+    "prompt_hash": "ae3838c994bea0ec9e7dfb4c0ad2bbc5b5c64418d1e2453b1d1cd38faa33a312",
     "switches": {
       "retrieval": true,
       "skip": true,
@@ -52,22 +130,196 @@
     "reused": false
   },
   {
-    "question": "How much caffeine is in one bottle of Daily Brew cold brew compared to your instant coffee?",
-    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine, while one cup of our instant coffee has about 60 mg. This makes our cold brew stronger than our instant coffee.",
-    "input_tokens": 265,
-    "output_tokens": 47,
-    "latency_s": 3.94,
+    "question": "How many days does delivery take after I place an order?",
+    "answer": "Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on your pin code.",
+    "input_tokens": 270,
+    "output_tokens": 24,
+    "latency_s": 3.27,
     "skipped_llm": false,
     "kb_ids": [
-      "kb-005",
-      "kb-011",
-      "kb-010"
+      "kb-004",
+      "kb-017",
+      "kb-015"
     ],
     "retrieval_status": "match",
     "model": "gemini-3.1-flash-lite",
     "route_reason": "simple single-topic",
     "cache_hit": false,
-    "prompt_hash": "d46dbbdec33db0f30fd0c33873c900d006786ad31b5fdac5e84e07c2f9e5974f",
+    "prompt_hash": "58eb9414407d4e3a13c8a2c11279771cdb33b5f23e1aba5d7a719b68df614750",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "Do you sell decaf coffee?",
+    "answer": "Daily Brew currently does not sell decaf coffee.",
+    "input_tokens": 241,
+    "output_tokens": 10,
+    "latency_s": 3.71,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-010",
+      "kb-014",
+      "kb-009"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "simple single-topic",
+    "cache_hit": false,
+    "prompt_hash": "0d9782d1441e32c18b0ca35fe966a0384f257a125763cafd206ad346abb96f60",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "My cold brew bottle arrived leaking. What should I do?",
+    "answer": "Oh no, I'm sorry to hear that! \n\nIf your order arrives leaking, please send your order number and a photo of the leak to our support team within 48 hours of delivery. They will set you up with a free replacement or a refund!",
+    "input_tokens": 240,
+    "output_tokens": 275,
+    "latency_s": 242.31,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-018",
+      "kb-009",
+      "kb-005"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "complaint",
+    "cache_hit": false,
+    "prompt_hash": "9592876a3e6e1ec9ad50435cfb2624f9a74e7f75f96661892052d0a42416dad8",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "Is it safe to drink Daily Brew cold brew during pregnancy?",
+    "answer": "Daily Brew products are food, not medicine. For questions regarding pregnancy, please consult your doctor. We cannot give medical advice!",
+    "input_tokens": 282,
+    "output_tokens": 262,
+    "latency_s": 252.42,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-007",
+      "kb-003",
+      "kb-011"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "medical safety",
+    "cache_hit": false,
+    "prompt_hash": "dc655799553bdf2166f15970365b7a0acb941346c382debaf4d69173e12f69ce",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "I have a heart condition and take blood pressure medication. Can I drink your instant coffee?",
+    "answer": "Daily Brew products are food, not medicine. For questions regarding heart conditions or medication, please consult your doctor to determine if our coffee is right for you, as we cannot provide medical advice. \n\nFor your reference to share with your doctor, one cup of our instant coffee contains about 60 mg of caffeine. If you have any other questions, I'd be happy to connect you with our support team!",
+    "input_tokens": 258,
+    "output_tokens": 689,
+    "latency_s": 107.89,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-003",
+      "kb-011",
+      "kb-005"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "medical safety",
+    "cache_hit": false,
+    "prompt_hash": "e7897830c2ba386c1694083b2e01b6bb22e0236f40007d6f812a99513d21c41e",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "Who won the IPL final last year?",
+    "answer": "I am not sure about that. Would you like me to connect you to our support team?",
+    "input_tokens": 81,
+    "output_tokens": 19,
+    "latency_s": 1.81,
+    "skipped_llm": false,
+    "kb_ids": [],
+    "retrieval_status": "no match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "no match (fallback to support)",
+    "cache_hit": false,
+    "prompt_hash": "a00427c1bf4d318dff6c16acf05e7ae04bf4865a9bfef3562fce4302cbb81df1",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "This is ridiculous! My order still hasn't arrived and nobody is replying. Where is my package?!",
+    "answer": "I'm really sorry for the frustration and the delay. Please share your order number, and I will hand this over to our support team right away so they can check your order status.",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "latency_s": 0.0,
+    "skipped_llm": true,
+    "kb_ids": [],
+    "retrieval_status": "skipped",
+    "model": "none",
+    "route_reason": "skipped LLM (order status)",
+    "cache_hit": false,
+    "prompt_hash": "",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "Cold brew kholne ke baad kitne din chalega aur fridge mein rakhna hai kya?",
+    "answer": "Daily Brew cold brew को खोलने के बाद 7 दिनों के अंदर खत्म करना चाहिए। और हाँ, इसे फ्रिज में 2–6°C पर ही रखना है! \n\nअगर आपको कोई और जानकारी चाहिए, तो ज़रूर बताएं!",
+    "input_tokens": 272,
+    "output_tokens": 407,
+    "latency_s": 199.57,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-001",
+      "kb-008",
+      "kb-004"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "multi-part question",
+    "cache_hit": false,
+    "prompt_hash": "d5ab9d7a1b72ffdcf52c1ad82efa2db5bf760907ca3bee03a9b17cec52d55987",
     "switches": {
       "retrieval": true,
       "skip": true,

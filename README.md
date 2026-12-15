@@ -127,3 +127,54 @@ python improved.py --dry-run --country ae
 2. Add an independent human-written retrieval evaluation set (covering Hinglish and Arabic phrasings) rather than relying on AI-authored cases.
 3. Add lightweight semantic/embedding retrieval fallback for queries where BM25 scores low despite relevant KB entries, plus proper Arabic morphological normalization.
 4. Connect the order-status handover directly to a read-only order lookup tool (with customer phone/order-ID verification) so Brew Buddy can answer real tracking queries without manual handoff.
+
+---
+
+## Part C — Support "Where is my order?" Tool (`support_tool/`)
+
+An internal FastAPI + SQLite lookup dashboard built on `support_tool/orders.csv` (1,000 orders) and `support_tool/tickets.csv` (22 open tickets) with zero AI calls.
+
+### How to Run Part C
+```bash
+python support_tool/app.py
+```
+Then open `http://127.0.0.1:8001` in your browser.
+
+Run Part C tests:
+```bash
+python -m unittest discover -s support_tool -v
+```
+
+### `created_at` Assumption for Stuck Shipments
+- `orders.csv` has a `created_at` column and no separate `shipped_at` timestamp.
+- Therefore, an order is flagged as **stuck (> 7 days)** when `status == "shipped"` and `(now - created_at) > 7 days`.
+- *Limitation:* Because dispatch happens 1–2 business days after order creation, `created_at` slightly overestimates transit age compared to a true `shipped_at` timestamp (an order that sat 2 days before dispatch is flagged after 5 days in transit).
+
+### Would Search Stay Fast With 1 Lakh (100,000) Orders?
+- **Yes.** Loading both CSVs into SQLite with `customer_phone` stored as `TEXT` and three B-tree indexes makes every lookup $O(\log N)$ instead of a full CSV/table scan:
+  1. `order_id TEXT PRIMARY KEY` — unique index for instant `order_id = ?` lookups.
+  2. `idx_orders_awb ON orders(awb)` — index for instant `awb = ?` lookups.
+  3. `idx_orders_phone_created ON orders(customer_phone, created_at DESC)` — composite index that finds a customer's orders by phone and returns them already sorted newest-first without an extra sort pass.
+- Verified with SQLite `EXPLAIN QUERY PLAN`: all three queries report `SEARCH orders USING ...` with zero table scans (`SCAN orders`).
+
+---
+
+## Part A — Product Page Template & Offer Banner (`product_page/`)
+
+A plain HTML/CSS/JS product page template driven by JSON files (`products/classic.json`, `products/hazelnut.json`) and a date-gated offer banner (`banner.json`, inclusive India time `Asia/Kolkata`).
+
+### How to Run Part A
+Serve `product_page/` with Python's built-in static server (needed so `fetch()` can read the JSON files):
+```bash
+python -m http.server 8002 -d product_page
+```
+Then open:
+- Classic: `http://127.0.0.1:8002/?product=classic`
+- Hazelnut: `http://127.0.0.1:8002/?product=hazelnut`
+
+### Safe Release Plan (Preview, Testing, Rollback)
+- **Preview:** Deploy to a staging URL or hidden preview theme/branch first (not live traffic) and verify `?product=classic`, `?product=hazelnut`, and an invalid `?product=unknown` URL.
+- **Testing:** Check layout at `375 px` width for zero horizontal scrolling, verify `banner.json` visibility for dates inside, on the boundary of, outside, and with invalid/missing dates, and confirm all text uses `textContent` with no console errors.
+- **Rollback:** Keep the previous production HTML/JSON release tagged in Git or backed up as a published theme version—if anything breaks on live, re-publish the previous tag/theme immediately or set `banner.json` dates to a past range to hide a broken offer without touching code.
+
+

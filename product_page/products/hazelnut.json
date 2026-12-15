@@ -1,0 +1,45 @@
+{
+  "slug": "hazelnut",
+  "title": "Daily Brew Hazelnut Cold Brew, 200 ml x 6 pack",
+  "tagline": "100% Arabica cold brew finished with natural hazelnut flavor.",
+  "price_inr": 580,
+  "mrp_inr": 650,
+  "benefits": [
+    "Nutty roasted hazelnut aroma with smooth cold-steeped Arabica coffee",
+    "Zero added sugar, dairy-free, and vegan",
+    "Ready-to-drink 200 ml bottles (~150 mg caffeine per bottle)"
+  ],
+  "ingredients": "Filtered water, 100% Arabica coffee, natural hazelnut flavoring.",
+  "how_to_serve": "Serve chilled at 2–6°C over ice, or mix 1:1 with dairy or oat milk for a creamy iced hazelnut coffee.",
+  "faqs": [
+    {
+      "q": "How long does Hazelnut Cold Brew stay fresh?",
+      "a": "Keep refrigerated at 2–6°C (up to 3 months unopened). Finish an opened bottle within 7 days, and do not freeze."
+    },
+    {
+      "q": "Does the hazelnut flavor add sugar or dairy?",
+      "a": "No. It uses natural hazelnut flavoring with zero added sugar and is dairy-free and vegan."
+    },
+    {
+      "q": "How much caffeine is in each 200 ml bottle?",
+      "a": "One 200 ml bottle contains about 150 mg of caffeine."
+    },
+    {
+      "q": "Can I use a first-order code or get free shipping?",
+      "a": "New customers can apply BREW15 for 15% off their first order, and orders above ₹499 qualify for free standard shipping."
+    }
+  ],
+  "reviews_label": "Sample customer reviews (placeholder data)",
+  "reviews": [
+    {
+      "author": "Meera S. (Sample review)",
+      "rating": "5/5",
+      "comment": "Love the hazelnut aroma without any syrupy sweetness."
+    },
+    {
+      "author": "Kabir G. (Sample review)",
+      "rating": "5/5",
+      "comment": "Tastes great straight from the fridge or poured over ice with oat milk."
+    }
+  ]
+}

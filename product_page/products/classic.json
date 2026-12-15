@@ -1,0 +1,45 @@
+{
+  "slug": "classic",
+  "title": "Daily Brew Classic Cold Brew, 200 ml x 6 pack",
+  "tagline": "Slow-steeped 100% Arabica cold brew in six ready-to-drink bottles.",
+  "price_inr": 540,
+  "mrp_inr": 600,
+  "benefits": [
+    "Smooth, low-bitterness cold brew ready straight from the fridge",
+    "Zero added sugar, dairy-free, and vegan",
+    "About 150 mg caffeine per 200 ml bottle for a quick grab-and-go cup"
+  ],
+  "ingredients": "Filtered water, 100% Arabica coffee.",
+  "how_to_serve": "Chill at 2–6°C and drink straight from the bottle or over ice. Dilute 1:1 with cold water or milk if you prefer a milder taste.",
+  "faqs": [
+    {
+      "q": "How should I store Classic Cold Brew?",
+      "a": "Keep bottles refrigerated at 2–6°C. Unopened bottles stay fresh for up to 3 months; once opened, finish within 7 days. Do not freeze."
+    },
+    {
+      "q": "How much caffeine is in one bottle?",
+      "a": "Each 200 ml bottle has about 150 mg of caffeine."
+    },
+    {
+      "q": "Does it contain sugar or dairy?",
+      "a": "No. It has zero added sugar and is dairy-free and vegan."
+    },
+    {
+      "q": "How long does delivery take?",
+      "a": "Orders ship in 1–2 business days and deliver in 3–7 business days depending on pin code. Free standard shipping applies on orders above ₹499."
+    }
+  ],
+  "reviews_label": "Sample customer reviews (placeholder data)",
+  "reviews": [
+    {
+      "author": "Asha R. (Sample review)",
+      "rating": "5/5",
+      "comment": "Super convenient before morning commute—smooth taste over ice without needing sugar."
+    },
+    {
+      "author": "Rohit K. (Sample review)",
+      "rating": "4/5",
+      "comment": "Stronger than instant coffee, and diluting 1:1 with milk makes an easy iced latte."
+    }
+  ]
+}
