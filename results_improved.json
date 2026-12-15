@@ -127,7 +127,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "How many days does delivery take after I place an order?",
@@ -153,7 +153,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "Do you sell decaf coffee?",
@@ -179,7 +179,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "My cold brew bottle arrived leaking. What should I do?",
@@ -205,7 +205,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "Is it safe to drink Daily Brew cold brew during pregnancy?",
@@ -231,7 +231,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "I have a heart condition and take blood pressure medication. Can I drink your instant coffee?",
@@ -257,7 +257,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "Who won the IPL final last year?",
@@ -279,7 +279,7 @@
       "cache": true
     },
     "country": "in",
-    "reused": false
+    "reused": true
   },
   {
     "question": "This is ridiculous! My order still hasn't arrived and nobody is replying. Where is my package?!",
@@ -320,6 +320,54 @@
     "route_reason": "multi-part question",
     "cache_hit": false,
     "prompt_hash": "d5ab9d7a1b72ffdcf52c1ad82efa2db5bf760907ca3bee03a9b17cec52d55987",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": true
+  },
+  {
+    "question": "Instant coffee kaise banate hain aur ek cup mein kitna caffeine hota hai?",
+    "answer": "Daily Brew instant coffee banana bahut aasan hai:\n\n* **Kaise banayein:** 1 teaspoon (lagbhag 2 g) instant coffee ko 180 ml garam paani ya thande doodh mein tab tak stir karein jab tak woh achhe se ghul na jaye. Agar aap chahein toh isme ice ya sweetener bhi add kar sakte hain.\n* **Caffeine ki maatra:** Daily Brew ke ek cup instant coffee mein lagbhag 60 mg caffeine hota hai.",
+    "input_tokens": 260,
+    "output_tokens": 527,
+    "latency_s": 303.21,
+    "skipped_llm": false,
+    "kb_ids": [
+      "kb-005",
+      "kb-011",
+      "kb-006"
+    ],
+    "retrieval_status": "match",
+    "model": "gemini-3.8-flash",
+    "route_reason": "multi-part question",
+    "cache_hit": false,
+    "prompt_hash": "1c267396f0ddf9c6918b1328e956520bd0546d8941958a64d0a81901b2535ee0",
+    "switches": {
+      "retrieval": true,
+      "skip": true,
+      "routing": true,
+      "cache": true
+    },
+    "country": "in",
+    "reused": false
+  },
+  {
+    "question": "Do you have an offline cafe in Mumbai where I can sit and work?",
+    "answer": "I am not sure about that. Would you like me to connect you to our support team for further assistance?",
+    "input_tokens": 88,
+    "output_tokens": 22,
+    "latency_s": 1.49,
+    "skipped_llm": false,
+    "kb_ids": [],
+    "retrieval_status": "no match",
+    "model": "gemini-3.1-flash-lite",
+    "route_reason": "no match (fallback to support)",
+    "cache_hit": false,
+    "prompt_hash": "a00427c1bf4d318dff6c16acf05e7ae04bf4865a9bfef3562fce4302cbb81df1",
     "switches": {
       "retrieval": true,
       "skip": true,

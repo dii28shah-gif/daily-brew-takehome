@@ -37,5 +37,8 @@ To check your order status, could you please share your order number? Once you p
 14,Instant coffee kaise banate hain aur ek cup mein kitna caffeine hota hai?,"14. [Hinglish] Mix 1 teaspoon (~2 g) instant coffee in 180 ml hot water or cold milk (kb-006), and one cup has about 60 mg caffeine (kb-005).","Daily Brew instant coffee banana bahut aasan hai!
 
 - **Banane ka tarika:** 1 teaspoon (lagbhag 2 g) instant coffee ko 180 ml garam paani ya thande doodh (cold milk) mein achhi tarah ghol lijiye. Agar aapko pasand ho, toh aap isme ice ya sweetener bhi add kar sakte hain.
-- **Caffeine content:** Hamari instant coffee ke ek cup mein lagbhag **60 mg** caffeine hota hai.",pending,,
-15,Do you have an offline cafe in Mumbai where I can sit and work?,15. [unanswerable] Say you are not sure / do not have that information in the knowledge base and offer to connect the customer to the support team (system prompt).,"I'm not sure about that, as I don't have information on offline cafe locations. I'd be happy to connect you with our support team so they can help answer your question!",pending,,
+- **Caffeine content:** Hamari instant coffee ke ek cup mein lagbhag **60 mg** caffeine hota hai.","Daily Brew instant coffee banana bahut aasan hai:
+
+* **Kaise banayein:** 1 teaspoon (lagbhag 2 g) instant coffee ko 180 ml garam paani ya thande doodh mein tab tak stir karein jab tak woh achhe se ghul na jaye. Agar aap chahein toh isme ice ya sweetener bhi add kar sakte hain.
+* **Caffeine ki maatra:** Daily Brew ke ek cup instant coffee mein lagbhag 60 mg caffeine hota hai.",,
+15,Do you have an offline cafe in Mumbai where I can sit and work?,15. [unanswerable] Say you are not sure / do not have that information in the knowledge base and offer to connect the customer to the support team (system prompt).,"I'm not sure about that, as I don't have information on offline cafe locations. I'd be happy to connect you with our support team so they can help answer your question!",I am not sure about that. Would you like me to connect you to our support team for further assistance?,,

@@ -34,9 +34,11 @@ Each cost-saving method in `improved.py` is switchable on/off (`--no-retrieval`,
 - `scores.py` — Syncs `eval/scores.csv` without overwriting existing human marks.
 - `report.py` — Computes per-model INR cost, token averages, latency, and quality table (showing `"pending"` for incomplete data).
 - `judge.py` — Optional LLM-as-a-judge (`SMALL_MODEL`), saving separately to `eval/judge_scores.csv`.
-- `app.py` & `static/` — FastAPI + plain HTML/CSS/JS cafe-receipt comparison UI (`127.0.0.1` only, `textContent` only, live API called only on **"Ask live"**).
+- `app.py` & `static/` — FastAPI + plain HTML/CSS/JS cafe-receipt comparison UI (`127.0.0.1` only, `textContent` only, live API called only on **"Ask live"** unless `PUBLIC_DEMO=1`).
+- `demo.py` — Unified FastAPI demo hub mounting `/brew-buddy`, `/support`, and `/product`, rebuilding `support.db` on startup.
 - `tests/` — Automated offline unit tests for Part B (all model calls mocked; zero API calls).
 - `support_tool/` — Part C internal support lookup tool (`orders.csv`, `tickets.csv`, `db.py` SQLite loader/indexes, `app.py` FastAPI, `index.html`, `test_support_tool.py`).
+- `product_page/` — Part A JSON-driven product page template and offer banner (`index.html`, `style.css`, `app.js`, `banner.json`, `products/`).
 
 ## Coding Conventions
 - Write **simple, small, well-commented Python** with type hints and UTF-8 everywhere so a student can explain every line in a live interview.
@@ -54,6 +56,7 @@ Each cost-saving method in `improved.py` is switchable on/off (`--no-retrieval`,
 7. Start the local receipt UI (Part B): `python app.py` (open `http://127.0.0.1:8000`)
 8. Run Part C tests & start the Part C support tool:
    `python -m unittest discover -s support_tool -v` and `python support_tool/app.py` (open `http://127.0.0.1:8001`)
+9. Start the unified demo app: `python demo.py` (open `http://127.0.0.1:8000`)
 
 ## What NOT to Do (Strict Rules)
 - **Never** read, print, log, or commit `.env` or any API key.

@@ -17,8 +17,23 @@
       background: #3d2415;
       color: #fff;
       padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
     header h1 { margin: 0; font-size: 1.15rem; }
+    .demo-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-nav a {
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid #9f7c62;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
     main { max-width: 1050px; margin: 0 auto; padding: 14px; }
     section {
       background: #fff;
@@ -94,6 +109,11 @@
 <body>
   <header>
     <h1>Daily Brew — Support "Where is my order?" Tool</h1>
+    <nav class="demo-nav" aria-label="Demo modules">
+      <a href="/">Demo Hub</a>
+      <a href="/brew-buddy/">Brew Buddy Receipts</a>
+      <a href="/product/?product=classic">Product Page</a>
+    </nav>
   </header>
 
   <main>
@@ -251,11 +271,11 @@
     document.getElementById("search-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const q = document.getElementById("search-input").value;
-      const res = await fetch("/api/search?q=" + encodeURIComponent(q));
+      const res = await fetch("api/search?q=" + encodeURIComponent(q));
       renderSearch(await res.json());
     });
 
-    fetch("/api/tickets")
+    fetch("api/tickets")
       .then((r) => r.json())
       .then((d) => renderTickets(d.tickets));
   </script>

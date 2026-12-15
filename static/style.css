@@ -42,6 +42,34 @@ body {
   letter-spacing: 0.05em;
 }
 
+.banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-nav a {
+  color: #fffdf8;
+  text-decoration: none;
+  border: 1px solid #9f7c62;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.demo-nav a:hover {
+  background: #6b3e26;
+}
+
 .subtitle {
   margin: 4px 0 0;
   font-size: 0.85rem;

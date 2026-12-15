@@ -117,12 +117,29 @@ function renderPairs(items) {
   }
 }
 
+let isPublicDemo = false;
+
+function applyPublicDemoState(publicDemo) {
+  isPublicDemo = Boolean(publicDemo);
+  if (!isPublicDemo) {
+    return;
+  }
+  const btn = document.getElementById("ask-btn");
+  const input = document.getElementById("question-input");
+  const statusEl = document.getElementById("live-status");
+  btn.disabled = true;
+  btn.textContent = "Ask live disabled";
+  input.disabled = true;
+  statusEl.textContent = "Public demo mode: Ask live is disabled; showing saved receipts only.";
+}
+
 async function loadSavedResults() {
-  const res = await fetch("/api/results");
+  const res = await fetch("api/results");
   if (!res.ok) {
     throw new Error("Failed to load saved results.");
   }
   const data = await res.json();
+  applyPublicDemoState(data.public_demo);
   renderSummary(data);
   renderPairs(data.items);
 }
@@ -130,7 +147,7 @@ async function loadSavedResults() {
 async function handleAskSubmit(event) {
   event.preventDefault();
   const btn = document.getElementById("ask-btn");
-  if (btn.disabled) {
+  if (btn.disabled || isPublicDemo) {
     return;
   }
 
@@ -154,7 +171,7 @@ async function handleAskSubmit(event) {
       use_routing: document.getElementById("opt-routing").checked,
       use_cache: document.getElementById("opt-cache").checked,
     };
-    const res = await fetch("/api/ask", {
+    const res = await fetch("api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
