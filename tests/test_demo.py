@@ -25,14 +25,16 @@ class TestUnifiedDemo(unittest.TestCase):
 
                 home = client.get("/")
                 self.assertEqual(home.status_code, 200)
-                self.assertIn("/brew-buddy/", home.text)
-                self.assertIn("/support/", home.text)
-                self.assertIn("/product/?product=classic", home.text)
+                self.assertIn('href="/brew-buddy"', home.text)
+                self.assertIn('href="/support"', home.text)
+                self.assertIn('href="/product"', home.text)
+                self.assertNotIn("/product", demo._render_home_html(has_product=False))
 
                 for prefix in ("/brew-buddy", "/support", "/product"):
                     redir = client.get(prefix, follow_redirects=False)
                     self.assertIn(redir.status_code, (302, 307))
                     self.assertEqual(redir.headers["location"], f"{prefix}/")
+                    self.assertEqual(client.get(prefix, follow_redirects=True).status_code, 200)
 
                 # Part B: /brew-buddy/
                 bb_page = client.get("/brew-buddy/")
@@ -78,7 +80,7 @@ class TestUnifiedDemo(unittest.TestCase):
                 with TestClient(demo.app) as client:
                     home = client.get("/")
                     self.assertEqual(home.status_code, 200)
-                    self.assertIn("Ask live is disabled", home.text)
+                    self.assertIn("Disabled in the public demo to protect API quota.", home.text)
 
                     results = client.get("/brew-buddy/api/results")
                     self.assertEqual(results.status_code, 200)
@@ -96,6 +98,9 @@ class TestUnifiedDemo(unittest.TestCase):
         self.assertIn('fetch("api/results")', js_code)
         self.assertIn('fetch("api/ask"', js_code)
         self.assertIn("applyPublicDemoState", js_code)
+        self.assertIn("Disabled in the public demo to protect API quota. Run locally to try it.", js_code)
+        self.assertIn("answers not scored yet", js_code)
+        self.assertIn("improved run incomplete", js_code)
 
         with open("static/index.html", encoding="utf-8") as f:
             html_code = f.read()

@@ -13,6 +13,9 @@ from support_tool.app import app as support_app
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PRODUCT_DIR = os.path.join(BASE_DIR, "product_page")
+SUPPORT_DIR = os.path.join(BASE_DIR, "support_tool")
+HAS_PRODUCT = os.path.isdir(PRODUCT_DIR)
+HAS_SUPPORT = os.path.isdir(SUPPORT_DIR)
 
 
 @asynccontextmanager
@@ -29,12 +32,30 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Daily Brew — Unified Demo", lifespan=lifespan)
 
 
-def _render_home_html() -> str:
-    """Return a clean home page linking to all three Daily Brew modules."""
+def _render_home_html(has_product: bool = HAS_PRODUCT, has_support: bool = HAS_SUPPORT) -> str:
+    """Return a clean home page with visible buttons to available Daily Brew modules."""
     demo_note = (
         '<p class="demo-note">Public demo mode (<code>PUBLIC_DEMO=1</code>): '
-        "saved results only; Ask live is disabled.</p>"
+        "Disabled in the public demo to protect API quota. Run locally to try Ask live.</p>"
         if is_public_demo()
+        else ""
+    )
+    support_card = (
+        """      <div class="card">
+        <h2>Support Order Lookup (Part C)</h2>
+        <p>Internal SQLite order lookup, open support tickets, stuck-shipment highlights, and reply drafts.</p>
+        <a class="btn" href="/support">Open /support</a>
+      </div>"""
+        if has_support
+        else ""
+    )
+    product_card = (
+        """      <div class="card">
+        <h2>Product Page &amp; Offer Banner (Part A)</h2>
+        <p>JSON-driven Classic &amp; Hazelnut cold brew pages with date-gated offer banner.</p>
+        <a class="btn" href="/product">Open /product</a>
+      </div>"""
+        if has_product
         else ""
     )
     return f"""<!DOCTYPE html>
@@ -69,37 +90,39 @@ def _render_home_html() -> str:
     }}
     .cards {{ display: grid; gap: 14px; }}
     .card {{
-      display: block;
       padding: 16px 18px;
       background: #fffdf9;
       border: 1px solid #dfd3c3;
       border-radius: 10px;
-      text-decoration: none;
-      color: inherit;
     }}
-    .card:hover {{ border-color: #7c4a27; }}
     .card h2 {{ margin: 0 0 4px; font-size: 1.1rem; color: #7c4a27; }}
-    .card p {{ margin: 0; color: #5c4738; font-size: 0.95rem; }}
+    .card p {{ margin: 0 0 12px; color: #5c4738; font-size: 0.95rem; }}
+    .btn {{
+      display: inline-block;
+      background: #6b3e26;
+      color: #fffdf8;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }}
+    .btn:hover {{ background: #4b2a19; }}
   </style>
 </head>
 <body>
   <main>
     <h1>Daily Brew — Demo Hub</h1>
-    <p class="sub">Choose one of the three Daily Brew modules below.</p>
+    <p class="sub">Choose one of the Daily Brew modules below.</p>
     {demo_note}
     <div class="cards">
-      <a class="card" href="/brew-buddy/">
-        <h2>/brew-buddy — Brew Buddy Support Receipts (Part B)</h2>
+      <div class="card">
+        <h2>Brew Buddy Support Receipts (Part B)</h2>
         <p>Baseline vs. optimized Gemini customer support receipts, token/cost summary, and Ask live counter.</p>
-      </a>
-      <a class="card" href="/support/">
-        <h2>/support — Where Is My Order? Tool (Part C)</h2>
-        <p>Internal SQLite order lookup, open support tickets, stuck-shipment highlights, and reply drafts.</p>
-      </a>
-      <a class="card" href="/product/?product=classic">
-        <h2>/product — Product Page &amp; Offer Banner (Part A)</h2>
-        <p>JSON-driven Classic &amp; Hazelnut cold brew pages with date-gated offer banner.</p>
-      </a>
+        <a class="btn" href="/brew-buddy">Open /brew-buddy</a>
+      </div>
+{support_card}
+{product_card}
     </div>
   </main>
 </body>
@@ -130,8 +153,10 @@ def redirect_product() -> RedirectResponse:
 
 
 app.mount("/brew-buddy", brew_buddy_app)
-app.mount("/support", support_app)
-app.mount("/product", StaticFiles(directory=PRODUCT_DIR, html=True), name="product")
+if HAS_SUPPORT:
+    app.mount("/support", support_app)
+if HAS_PRODUCT:
+    app.mount("/product", StaticFiles(directory=PRODUCT_DIR, html=True), name="product")
 
 
 if __name__ == "__main__":

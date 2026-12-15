@@ -67,6 +67,18 @@ function buildReceiptCard(title, receipt) {
   return card;
 }
 
+function formatSummaryCell(val, colIndex, version) {
+  if (val !== "pending") {
+    return String(val);
+  }
+  if (colIndex === 5) {
+    return "pending (answers not scored yet)";
+  }
+  const label = String(version || "").toLowerCase();
+  const reason = label === "baseline" ? "baseline run incomplete" : "improved run incomplete";
+  return "pending (" + reason + ")";
+}
+
 function renderSummary(data) {
   const metaEl = document.getElementById("price-meta");
   metaEl.textContent =
@@ -85,11 +97,11 @@ function renderSummary(data) {
       row.avg_latency_s,
       row.good_answers,
     ];
-    for (const val of values) {
+    values.forEach((val, idx) => {
       const td = document.createElement("td");
-      td.textContent = String(val);
+      td.textContent = formatSummaryCell(val, idx, row.version);
       tr.appendChild(td);
-    }
+    });
     tbody.appendChild(tr);
   }
 }
@@ -127,10 +139,11 @@ function applyPublicDemoState(publicDemo) {
   const btn = document.getElementById("ask-btn");
   const input = document.getElementById("question-input");
   const statusEl = document.getElementById("live-status");
+  btn.hidden = false;
   btn.disabled = true;
-  btn.textContent = "Ask live disabled";
+  btn.textContent = "Ask live";
   input.disabled = true;
-  statusEl.textContent = "Public demo mode: Ask live is disabled; showing saved receipts only.";
+  statusEl.textContent = "Disabled in the public demo to protect API quota. Run locally to try it.";
 }
 
 async function loadSavedResults() {
@@ -197,7 +210,7 @@ async function handleAskSubmit(event) {
     errorEl.hidden = false;
     statusEl.textContent = "";
   } finally {
-    btn.disabled = false;
+    btn.disabled = isPublicDemo;
     btn.textContent = "Ask live";
   }
 }

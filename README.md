@@ -103,16 +103,16 @@ Other useful flags:
 
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|
-| Baseline | 1264.4 | 350.1 | 208.88 | 23.17 | pending |
-| Mine | 228.7 | 224.8 | 87.36 | 101.76 | pending |
+| Baseline | 1264.4 | 350.1 | 208.88 | 23.17 | pending (answers not scored yet) |
+| Mine | 228.7 | 224.8 | 87.36 | 101.76 | pending (answers not scored yet) |
 
 ### Table 2: Standard `gemini-3.8-flash` Pricing (From 1 Jan 2027)
 *(Note: `gemini-3.8-flash` rises to `$1.50` input / `$7.50` output per 1M tokens starting 1 Jan 2027; `gemini-3.1-flash-lite` stays `$0.25` / `$1.50`.)*
 
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|
-| Baseline | 1264.4 | 350.1 | 417.75 | 23.17 | pending |
-| Mine | 228.7 | 224.8 | 171.11 | 101.76 | pending |
+| Baseline | 1264.4 | 350.1 | 417.75 | 23.17 | pending (answers not scored yet) |
+| Mine | 228.7 | 224.8 | 171.11 | 101.76 | pending (answers not scored yet) |
 
 - **Cost saving:** Compared to `Baseline`, `Mine` cuts average input tokens from `1264.4` to `228.7` and reduces estimated cost per 1,000 questions by **58.2%** (`₹208.88` to `₹87.36`) at 2026 introductory rates and **59.0%** (`₹417.75` to `₹171.11`) at 2027 standard rates, though average latency in the saved run increased from `23.17s` to `101.76s`.
 - **Answer quality:** `Good answers (out of 15)` is still `pending` for both `Baseline` and `Mine` because `eval/scores.csv` currently has blank `baseline_good` and `improved_good` marks, and 15 hand-marked questions is a small sample even once completed.
