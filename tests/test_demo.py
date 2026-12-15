@@ -47,7 +47,6 @@ class TestUnifiedDemo(unittest.TestCase):
                 self.assertEqual(res.status_code, 200)
                 data = res.json()
                 self.assertEqual(len(data["items"]), 15)
-                self.assertFalse(data["public_demo"])
 
                 # Part C: /support/
                 sup_page = client.get("/support/")
@@ -72,33 +71,40 @@ class TestUnifiedDemo(unittest.TestCase):
                 self.assertEqual(client.get("/product/products/classic.json").status_code, 200)
                 self.assertEqual(client.get("/product/products/hazelnut.json").status_code, 200)
 
-    def test_public_demo_disables_ask_live_on_server_and_ui(self):
-        with patch.dict(os.environ, {"PUBLIC_DEMO": "1"}):
-            with patch.object(
-                baseline, "call_llm", side_effect=AssertionError("No API call allowed")
-            ):
-                with TestClient(demo.app) as client:
-                    home = client.get("/")
-                    self.assertEqual(home.status_code, 200)
-                    self.assertIn("Disabled in the public demo to protect API quota.", home.text)
+    def test_ask_live_enabled_even_with_public_demo_env_and_relative_paths(self):
+        def fake_call_llm(system, user, model=None):
+            baseline.rate_limit_excluded_s = 0.0
+            return "Cold brew stays fresh 7 days.", 120, 25
 
+        with patch.dict(
+            os.environ,
+            {
+                "PUBLIC_DEMO": "1",
+                "GEMINI_API_KEY": "fake-key",
+                "BIG_MODEL": "gemini-3.8-flash",
+                "SMALL_MODEL": "gemini-3.1-flash-lite",
+            },
+        ):
+            with patch.object(baseline, "call_llm", side_effect=fake_call_llm):
+                with TestClient(demo.app) as client:
                     results = client.get("/brew-buddy/api/results")
                     self.assertEqual(results.status_code, 200)
-                    self.assertTrue(results.json()["public_demo"])
+                    self.assertNotIn("public_demo", results.json())
 
                     ask = client.post(
                         "/brew-buddy/api/ask",
                         json={"question": "How long does cold brew last?"},
                     )
-                    self.assertEqual(ask.status_code, 403)
-                    self.assertIn("disabled", ask.json()["detail"].lower())
+                    self.assertEqual(ask.status_code, 200)
+                    self.assertEqual(
+                        ask.json()["receipt"]["answer"],
+                        "Cold brew stays fresh 7 days.",
+                    )
 
         with open("static/app.js", encoding="utf-8") as f:
             js_code = f.read()
         self.assertIn('fetch("api/results")', js_code)
         self.assertIn('fetch("api/ask"', js_code)
-        self.assertIn("applyPublicDemoState", js_code)
-        self.assertIn("Disabled in the public demo to protect API quota. Run locally to try it.", js_code)
         self.assertIn("answers not scored yet", js_code)
         self.assertIn("improved run incomplete", js_code)
 

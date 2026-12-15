@@ -33,11 +33,6 @@ class AskRequest(BaseModel):
     use_cache: bool = True
 
 
-def is_public_demo() -> bool:
-    """Return True when PUBLIC_DEMO=1 disables live API calls."""
-    return os.getenv("PUBLIC_DEMO", "").strip() == "1"
-
-
 def _format_kb_label(entry: dict[str, Any], is_baseline: bool) -> str:
     """Format KB IDs for receipt display ('full KB' for baseline or --no-retrieval)."""
     if is_baseline:
@@ -149,7 +144,6 @@ def get_saved_results() -> dict[str, Any]:
         "formula": summary["formula"],
         "source_date": prices_cfg["source_date"],
         "usd_to_inr": prices_cfg["usd_to_inr"],
-        "public_demo": is_public_demo(),
         "items": items,
     }
 
@@ -157,11 +151,6 @@ def get_saved_results() -> dict[str, Any]:
 @app.post("/api/ask")
 def ask_live(req: AskRequest) -> dict[str, Any]:
     """Run improved.answer live in memory (never writes results or scores files)."""
-    if is_public_demo():
-        raise HTTPException(
-            status_code=403,
-            detail="Ask live is disabled in public demo mode.",
-        )
     question = req.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Please enter a customer question.")

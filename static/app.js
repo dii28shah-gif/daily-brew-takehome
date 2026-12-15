@@ -129,30 +129,12 @@ function renderPairs(items) {
   }
 }
 
-let isPublicDemo = false;
-
-function applyPublicDemoState(publicDemo) {
-  isPublicDemo = Boolean(publicDemo);
-  if (!isPublicDemo) {
-    return;
-  }
-  const btn = document.getElementById("ask-btn");
-  const input = document.getElementById("question-input");
-  const statusEl = document.getElementById("live-status");
-  btn.hidden = false;
-  btn.disabled = true;
-  btn.textContent = "Ask live";
-  input.disabled = true;
-  statusEl.textContent = "Disabled in the public demo to protect API quota. Run locally to try it.";
-}
-
 async function loadSavedResults() {
   const res = await fetch("api/results");
   if (!res.ok) {
     throw new Error("Failed to load saved results.");
   }
   const data = await res.json();
-  applyPublicDemoState(data.public_demo);
   renderSummary(data);
   renderPairs(data.items);
 }
@@ -160,7 +142,7 @@ async function loadSavedResults() {
 async function handleAskSubmit(event) {
   event.preventDefault();
   const btn = document.getElementById("ask-btn");
-  if (btn.disabled || isPublicDemo) {
+  if (btn.disabled) {
     return;
   }
 
@@ -210,7 +192,7 @@ async function handleAskSubmit(event) {
     errorEl.hidden = false;
     statusEl.textContent = "";
   } finally {
-    btn.disabled = isPublicDemo;
+    btn.disabled = false;
     btn.textContent = "Ask live";
   }
 }

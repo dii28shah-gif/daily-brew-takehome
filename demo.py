@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import app as brew_buddy_app, is_public_demo
+from app import app as brew_buddy_app
 from support_tool import db as support_db
 from support_tool.app import app as support_app
 
@@ -34,12 +34,6 @@ app = FastAPI(title="Daily Brew — Unified Demo", lifespan=lifespan)
 
 def _render_home_html(has_product: bool = HAS_PRODUCT, has_support: bool = HAS_SUPPORT) -> str:
     """Return a clean home page with visible buttons to available Daily Brew modules."""
-    demo_note = (
-        '<p class="demo-note">Public demo mode (<code>PUBLIC_DEMO=1</code>): '
-        "Disabled in the public demo to protect API quota. Run locally to try Ask live.</p>"
-        if is_public_demo()
-        else ""
-    )
     support_card = (
         """      <div class="card">
         <h2>Support Order Lookup (Part C)</h2>
@@ -114,7 +108,6 @@ def _render_home_html(has_product: bool = HAS_PRODUCT, has_support: bool = HAS_S
   <main>
     <h1>Daily Brew — Demo Hub</h1>
     <p class="sub">Choose one of the Daily Brew modules below.</p>
-    {demo_note}
     <div class="cards">
       <div class="card">
         <h2>Brew Buddy Support Receipts (Part B)</h2>

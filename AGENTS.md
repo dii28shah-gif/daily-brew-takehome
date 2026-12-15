@@ -34,7 +34,7 @@ Each cost-saving method in `improved.py` is switchable on/off (`--no-retrieval`,
 - `scores.py` — Syncs `eval/scores.csv` without overwriting existing human marks.
 - `report.py` — Computes per-model INR cost, token averages, latency, and quality table (showing `"pending"` for incomplete data).
 - `judge.py` — Optional LLM-as-a-judge (`SMALL_MODEL`), saving separately to `eval/judge_scores.csv`.
-- `app.py` & `static/` — FastAPI + plain HTML/CSS/JS cafe-receipt comparison UI (`127.0.0.1` only, `textContent` only, live API called only on **"Ask live"** unless `PUBLIC_DEMO=1`).
+- `app.py` & `static/` — FastAPI + plain HTML/CSS/JS cafe-receipt comparison UI (`127.0.0.1` only, `textContent` only, live API called only on **"Ask live"**).
 - `demo.py` — Unified FastAPI demo hub mounting `/brew-buddy`, `/support`, and `/product`, rebuilding `support.db` on startup.
 - `tests/` — Automated offline unit tests for Part B (all model calls mocked; zero API calls).
 - `support_tool/` — Part C internal support lookup tool (`orders.csv`, `tickets.csv`, `db.py` SQLite loader/indexes, `app.py` FastAPI, `index.html`, `test_support_tool.py`).

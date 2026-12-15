@@ -49,7 +49,7 @@ Live demo: https://daily-brew-takehome.onrender.com *(Note: on Render's free tie
    ```bash
    python demo.py
    ```
-   Open `http://127.0.0.1:8000` for links to `/brew-buddy/`, `/support/`, and `/product/`. Or run Part B standalone via `python app.py` (`http://127.0.0.1:8000`) — saved results load with zero API calls; clicking **Ask live** calls the API in memory without modifying `results_*.json` or `eval/scores.csv` (and is disabled when `PUBLIC_DEMO=1`).
+   Open `http://127.0.0.1:8000` for links to `/brew-buddy/`, `/support/`, and `/product/`. Or run Part B standalone via `python app.py` (`http://127.0.0.1:8000`) — saved results load with zero API calls; clicking **Ask live** calls the API in memory without modifying `results_*.json` or `eval/scores.csv`.
 
 ---
 
@@ -68,7 +68,7 @@ Live demo: https://daily-brew-takehome.onrender.com *(Note: on Render's free tie
 - **Render deployment:**
   - **Build Command:** `pip install -r requirements.txt`
   - **Start Command:** `uvicorn demo:app --host 0.0.0.0 --port $PORT`
-  - **Environment Variable:** Set `PUBLIC_DEMO=1` on Render so **Ask live** is disabled on both the server and UI (no `GEMINI_API_KEY` or `.env` needed).
+  - **Environment Variables (for **Ask live**):** Set `GEMINI_API_KEY`, `BIG_MODEL`, and `SMALL_MODEL` in Render Environment Variables.
 
 ---
 
